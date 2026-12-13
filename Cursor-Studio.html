@@ -1,0 +1,2282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="Editor de cursores Roblox com catálogo comunitário GameBanana e exportação PNG para Bloxstrap.">
+  <title>Cursor Studio</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --surface: #11151c;
+  --surface-raised: #171c25;
+  --surface-hover: #1e2530;
+  --border: #252c38;
+  --border-soft: #1d2430;
+  --text: #f4f6fb;
+  --muted: #929aaa;
+  --subtle: #657082;
+  --blue: #335fff;
+  --blue-hover: #33aaff;
+  --blue-soft: rgba(51, 95, 255, .14);
+  --green: #47c98b;
+  --danger: #ed6a75;
+  --radius: 9px;
+  --sidebar-width: 226px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--bg); }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--blue-hover); outline-offset: 2px; }
+.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 17px; height: 17px; display: inline-block; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.app-shell { min-height: 100vh; display: flex; }
+.sidebar { width: var(--sidebar-width); flex: 0 0 var(--sidebar-width); height: 100vh; position: sticky; top: 0; display: flex; flex-direction: column; background: #0d1016; border-right: 1px solid var(--border-soft); padding: 22px 14px 14px; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 27px; }
+.brand-mark { width: 35px; height: 35px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: var(--blue); box-shadow: 0 4px 18px rgba(51, 95, 255, .2); }
+.brand-mark .icon { width: 20px; height: 20px; }
+.brand-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.brand-copy strong { font-size: 14px; letter-spacing: -.35px; font-weight: 680; }
+.brand-copy span { font-size: 9px; color: #768194; letter-spacing: 1.15px; font-weight: 700; }
+.side-nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-caption { color: #687386; font-size: 9px; font-weight: 750; letter-spacing: 1.1px; padding: 0 11px 8px; }
+.nav-caption-spaced { margin-top: 24px; }
+.nav-item { width: 100%; display: flex; align-items: center; gap: 11px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #a9b1bf; cursor: pointer; text-align: left; padding: 10px 11px; min-height: 41px; transition: background .14s ease, color .14s ease, border-color .14s ease; }
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,.035); }
+.nav-item.active { color: #fff; background: #1b2436; border-color: rgba(76, 113, 255, .18); }
+.nav-item.active .icon { color: #7f9bff; }
+.nav-item span { flex: 1; font-size: 12px; font-weight: 560; }
+kbd { min-width: 19px; height: 18px; display: inline-grid; place-items: center; padding: 0 4px; border: 1px solid #303a49; border-radius: 4px; color: #7e899a; background: #131923; font-family: inherit; font-size: 9px; line-height: 1; }
+.nav-item.active kbd { color: #96aaff; border-color: rgba(117, 145, 255, .28); background: rgba(51, 95, 255, .12); }
+.sidebar-bottom { margin-top: auto; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #697386; display: inline-block; flex: 0 0 auto; }
+.status-dot.is-online { background: var(--green); }
+.status-dot.is-offline { background: var(--danger); }
+.sidebar-version { display: flex; justify-content: space-between; padding: 15px 9px 0; color: #657082; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.sidebar-version span { letter-spacing: 0; font-size: 9px; color: #8b95a5; }
+
+.main-shell { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.topbar { height: 64px; min-height: 64px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; gap: 18px; background: rgba(11,13,18,.92); position: sticky; top: 0; z-index: 10; }
+.breadcrumbs { display: flex; align-items: center; gap: 10px; color: #758094; font-size: 9px; font-weight: 720; letter-spacing: .9px; white-space: nowrap; }
+.breadcrumbs strong { color: #dce1ea; font-size: 12px; letter-spacing: 0; font-weight: 580; }
+.crumb-separator { color: #485264; }
+.topbar-actions { display: flex; align-items: center; gap: 7px; }
+.save-indicator { display: inline-flex; align-items: center; gap: 7px; color: #7e899b; font-size: 10px; white-space: nowrap; margin-right: 6px; }
+.save-indicator .status-dot { width: 6px; height: 6px; }
+.topbar-divider { width: 1px; height: 23px; background: var(--border); margin: 0 6px; }
+.main-content { width: 100%; max-width: 1740px; padding: 29px 30px 44px; margin: 0 auto; }
+.page { display: none; }
+.page.page-active { display: block; }
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 22px; }
+.eyebrow, .section-label { color: #728097; font-size: 9px; line-height: 1.3; font-weight: 760; letter-spacing: 1.2px; }
+.page-heading h1 { margin: 7px 0 4px; font-size: 24px; line-height: 1.2; font-weight: 690; letter-spacing: -.8px; }
+.page-heading p { color: var(--muted); margin: 0; font-size: 12px; }
+.heading-meta { padding-bottom: 3px; }
+.meta-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; color: #aab3c1; background: #10151d; font-size: 10px; }
+.meta-chip .status-dot { width: 6px; height: 6px; }
+
+.panel { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); min-width: 0; }
+.editor-layout { display: grid; grid-template-columns: 205px minmax(360px, 1fr) 300px; align-items: stretch; gap: 14px; min-height: 660px; }
+.slot-panel, .inspector-panel { display: flex; flex-direction: column; overflow: hidden; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 15px 14px; border-bottom: 1px solid var(--border-soft); }
+.panel-heading h2, .inspector-header h2, .path-panel h2, .project-panel h2 { font-size: 12px; font-weight: 650; margin: 5px 0 0; letter-spacing: -.1px; }
+.count-label { color: #909bad; font-size: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.slot-list { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.slot-item { padding: 10px 8px; border: 1px solid transparent; display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; border-radius: 7px; background: transparent; cursor: pointer; transition: background .14s ease, border-color .14s ease; }
+.slot-item:hover { background: rgba(255,255,255,.035); }
+.slot-item.active { background: #1a2232; border-color: rgba(77,111,245,.25); }
+.slot-thumb { width: 35px; height: 35px; display: grid; place-items: center; flex: 0 0 35px; overflow: hidden; border: 1px solid #2c3543; border-radius: 6px; background-color: #151a22; background-image: linear-gradient(45deg,#202733 25%,transparent 25%),linear-gradient(-45deg,#202733 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#202733 75%),linear-gradient(-45deg,transparent 75%,#202733 75%); background-size: 9px 9px; background-position: 0 0,0 4.5px,4.5px -4.5px,-4.5px 0; }
+.slot-thumb canvas { width: 29px; height: 29px; image-rendering: pixelated; }
+.slot-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.slot-copy strong { color: #dce2ec; font-size: 10px; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-copy small { color: #778397; font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-status { width: 6px; height: 6px; border-radius: 50%; background: #465162; flex: 0 0 auto; }
+.slot-status.ready { background: var(--green); box-shadow: 0 0 0 3px rgba(71,201,139,.09); }
+.slot-panel-footer { display: flex; align-items: flex-start; gap: 8px; margin: auto 13px 13px; padding-top: 13px; border-top: 1px solid var(--border-soft); color: #798598; font-size: 9px; line-height: 1.55; }
+.slot-panel-footer .icon { width: 14px; height: 14px; color: #7e91bb; }
+
+.canvas-panel { position: relative; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.canvas-toolbar { display: flex; justify-content: space-between; align-items: center; min-height: 54px; padding: 0 15px; border-bottom: 1px solid var(--border-soft); }
+.segmented-control { display: inline-flex; gap: 2px; padding: 3px; border-radius: 6px; background: #0d1118; border: 1px solid #252e3b; }
+.segment { padding: 6px 11px; border: 0; background: transparent; border-radius: 4px; color: #8792a4; cursor: pointer; font-size: 10px; transition: background .13s ease,color .13s ease; }
+.segment:hover { color: var(--text); }
+.segment.active { color: #f4f6ff; background: #242e43; box-shadow: inset 0 0 0 1px rgba(121,151,255,.13); }
+.canvas-toolbar-actions { display: flex; align-items: center; gap: 10px; }
+.icon-button { width: 31px; height: 31px; display: inline-grid; place-items: center; border-radius: 6px; border: 1px solid var(--border); color: #a0aabb; background: #151b24; cursor: pointer; transition: background .14s ease,color .14s ease,border-color .14s ease; }
+.icon-button:hover { color: #fff; background: var(--surface-hover); }
+.icon-button.active { color: #9eb1ff; border-color: rgba(79,111,246,.36); background: var(--blue-soft); }
+.icon-button .icon { width: 15px; height: 15px; }
+.zoom-label { color: #6e7a8d; font-size: 9px; font-variant-numeric: tabular-nums; }
+.canvas-stage { flex: 1; min-height: 430px; display: flex; flex-direction: column; padding: 17px 18px 13px; background-color: #0e1219; background-image: radial-gradient(rgba(120,137,165,.13) .7px, transparent .7px); background-size: 17px 17px; }
+.stage-topline, .stage-bottomline { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #748196; font-size: 9px; letter-spacing: .5px; }
+.stage-topline span:first-child { font-weight: 750; letter-spacing: 1px; }
+.stage-topline span:last-child { color: #9ba5b5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; letter-spacing: 0; }
+.canvas-workarea { min-height: 345px; flex: 1; display: grid; place-items: center; padding: 27px 10px; }
+.canvas-checker { position: relative; width: min(256px, 70vw); aspect-ratio: 1; border: 1px solid #394354; background-color: #1a202a; background-image: linear-gradient(45deg,#272e39 25%,transparent 25%),linear-gradient(-45deg,#272e39 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#272e39 75%),linear-gradient(-45deg,transparent 75%,#272e39 75%); background-size: 32px 32px; background-position: 0 0,0 16px,16px -16px,-16px 0; box-shadow: 0 16px 52px rgba(0,0,0,.25); }
+#outputCanvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.canvas-guides { position: absolute; inset: 0; pointer-events: none; }
+.canvas-guides.hidden { display: none; }
+.guide-h, .guide-v { position: absolute; display: block; background: rgba(89,132,255,.66); box-shadow: 0 0 0 1px rgba(7,12,25,.4); }
+.guide-h { left: 0; right: 0; top: 50%; height: 1px; }
+.guide-v { top: 0; bottom: 0; left: 50%; width: 1px; }
+.guide-center { position: absolute; width: 7px; height: 7px; left: 50%; top: 50%; transform: translate(-50%,-50%); border: 1px solid #9db5ff; background: rgba(51,95,255,.4); border-radius: 50%; box-shadow: 0 0 0 2px rgba(9,13,21,.5); }
+.stage-bottomline { padding-top: 11px; border-top: 1px solid rgba(38,47,61,.8); letter-spacing: 0; }
+.stage-bottomline span:last-child { color: #9ca8bb; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.canvas-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 15px; border-top: 1px solid var(--border-soft); background: #121720; }
+.canvas-actions-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.drop-overlay { position: absolute; inset: 55px 10px 65px; z-index: 3; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; border: 1px dashed #6889ff; border-radius: 8px; background: rgba(20,35,74,.94); color: #dce5ff; pointer-events: none; }
+.drop-overlay .icon { width: 24px; height: 24px; color: #9db4ff; }
+.drop-overlay span { font-size: 10px; color: #a5b8ee; }
+.hidden { display: none !important; }
+
+.context-preview { position: relative; flex: 1; min-height: 430px; padding: 32px 7%; background: #10131a; overflow: hidden; }
+.mock-topbar { height: 37px; display: flex; align-items: center; gap: 27px; padding: 0 13px; background: #171b23; border: 1px solid #2a303c; border-radius: 6px 6px 0 0; }
+.mock-logo { font-weight: 900; letter-spacing: -.8px; font-size: 12px; color: white; transform: skew(-8deg); }
+.mock-tabs { display: flex; gap: 18px; color: #9aa4b4; font-size: 9px; }
+.mock-avatar { margin-left: auto; width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: #34415c; color: white; font-size: 8px; }
+.mock-body { min-height: 270px; display: grid; grid-template-columns: 110px minmax(0,1fr); background: #141922; border: 1px solid #2a303c; border-top: 0; }
+.mock-sidebar { display: flex; flex-direction: column; gap: 5px; padding: 15px 9px; border-right: 1px solid #2a303c; color: #8b96a8; font-size: 9px; }
+.mock-sidebar span { padding: 7px; border-radius: 4px; }
+.mock-sidebar .mock-side-active { color: #fff; background: #252e3d; }
+.mock-content { padding: 19px 17px; min-width: 0; }
+.mock-title { font-size: 13px; font-weight: 700; margin-bottom: 13px; }
+.mock-game-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.mock-game { min-width: 0; color: #aab3c2; font-size: 8px; }
+.mock-game-art { aspect-ratio: 1.3; border-radius: 5px; margin-bottom: 6px; background: #252c3a; }
+.art-one { background: linear-gradient(135deg,#3d5378,#252c3e 55%,#6c8eb7); }
+.art-two { background: linear-gradient(135deg,#6f4d77,#302c49 55%,#ab8290); }
+.art-three { background: linear-gradient(135deg,#526d5f,#243d3f 55%,#8f9d6a); }
+.mock-game-detail { margin-top: 21px; border-top: 1px solid #2a303c; padding-top: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mock-game-detail > div { display: flex; flex-direction: column; gap: 3px; }
+.mock-game-detail strong { font-size: 10px; }
+.mock-game-detail span { color: #8590a2; font-size: 8px; }
+.mock-play { border: 0; border-radius: 4px; padding: 7px 19px; background: var(--blue); font-size: 9px; font-weight: 700; color: white; }
+.mock-cursor-preview { position: absolute; top: 57%; left: 48%; width: 52px; height: 52px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.75)); pointer-events: none; }
+.mock-cursor-preview canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+.context-note { margin: 12px 0 0; color: #6f7b8e; font-size: 9px; text-align: center; }
+
+.inspector-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 15px 14px; border-bottom: 1px solid var(--border-soft); }
+.inspector-header h2 { font-size: 12px; }
+.inspector-content { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #303a49 transparent; }
+.empty-inspector { min-height: 330px; padding: 24px 20px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; gap: 9px; }
+.empty-icon { width: 43px; height: 43px; border: 1px solid #303a4b; border-radius: 10px; background: #1a202a; display: grid; place-items: center; color: #8a9abe; margin-bottom: 4px; }
+.empty-icon .icon { width: 20px; height: 20px; }
+.empty-inspector strong { font-size: 11px; font-weight: 650; }
+.empty-inspector > span { max-width: 190px; color: #8490a2; font-size: 10px; line-height: 1.55; }
+.button-full { width: 100%; margin-top: 9px; }
+.controls-root { display: block; }
+.control-section { padding: 15px 14px 16px; border-bottom: 1px solid var(--border-soft); }
+.control-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.control-section-heading h3 { margin: 0; font-size: 11px; font-weight: 650; }
+.control-section-heading > span { color: #69768a; font-size: 8px; font-weight: 700; letter-spacing: .7px; }
+.range-control { display: flex; flex-direction: column; gap: 7px; margin: 12px 0 14px; }
+.range-control > span { display: flex; justify-content: space-between; align-items: center; color: #aab3c1; font-size: 10px; }
+.range-control output { color: #e6ebf3; font-size: 10px; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+input[type="range"] { width: 100%; height: 4px; margin: 0; appearance: none; border-radius: 99px; background: #303948; cursor: pointer; }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #dbe4ff; background: var(--blue); box-shadow: 0 0 0 2px rgba(51,95,255,.16); }
+input[type="range"]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #dbe4ff; background: var(--blue); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+.number-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.number-field > span { color: #8792a4; font-size: 9px; }
+.number-field input, .number-field select { width: 100%; min-width: 0; height: 32px; border: 1px solid #303947; border-radius: 5px; padding: 0 8px; color: #e3e8f0; background: #0e131a; font-size: 10px; outline: none; }
+.number-field input[type="color"] { padding: 3px; cursor: pointer; }
+.number-field input:focus, .number-field select:focus { border-color: #5278ff; }
+.nudge-control { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.nudge-control > span { color: #aab3c1; font-size: 10px; display: flex; flex-direction: column; gap: 2px; }
+.nudge-control small { color: #6e7a8c; font-size: 8px; }
+.nudge-grid { display: grid; grid-template-columns: repeat(4, 27px); gap: 4px; }
+.nudge-grid button { width: 27px; height: 27px; border: 1px solid #303948; background: #171d27; border-radius: 5px; color: #cbd3e0; cursor: pointer; font-size: 13px; line-height: 1; }
+.nudge-grid button:hover { border-color: #627eff; color: #fff; background: #202c4a; }
+.anchor-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.anchor-option { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid #303947; background: #111720; border-radius: 5px; color: #a1acbc; font-size: 9px; cursor: pointer; }
+.anchor-option.active { border-color: rgba(87,121,255,.62); background: rgba(51,95,255,.12); color: #e5ebff; }
+.anchor-glyph { width: 21px; height: 21px; display: inline-block; position: relative; border: 1px solid #75829a; background: repeating-linear-gradient(45deg,transparent 0 4px,rgba(132,149,181,.18) 4px 5px); }
+.anchor-glyph::after { content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #7190ff; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.anchor-tip::before { content: ""; position: absolute; left: 4px; top: 3px; width: 0; height: 0; border-top: 7px solid #e0e6f0; border-right: 7px solid transparent; }
+.anchor-center::before { content: ""; position: absolute; inset: 5px; border: 1px solid #dce3ef; border-radius: 50%; }
+.control-help { color: #748094; font-size: 9px; line-height: 1.45; margin: 9px 0 0; }
+.switch-list { display: flex; flex-direction: column; gap: 13px; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; cursor: pointer; }
+.switch-row > span { display: flex; flex-direction: column; gap: 2px; }
+.switch-row strong { color: #bbc4d2; font-size: 9px; font-weight: 560; }
+.switch-row small { color: #6f7c8f; font-size: 8px; }
+.switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-row i { width: 28px; height: 16px; border-radius: 12px; flex: 0 0 28px; background: #303948; border: 1px solid #3a4656; position: relative; transition: background .15s ease,border-color .15s ease; }
+.switch-row i::after { content: ""; width: 10px; height: 10px; position: absolute; top: 2px; left: 2px; border-radius: 50%; background: #a1acbb; transition: transform .15s ease,background .15s ease; }
+.switch-row input:checked + i { background: var(--blue); border-color: var(--blue); }
+.switch-row input:checked + i::after { transform: translateX(12px); background: #fff; }
+.switch-row input:focus-visible + i { outline: 2px solid var(--blue-hover); outline-offset: 2px; }
+.advanced-section { border-bottom: 1px solid var(--border-soft); }
+.advanced-section summary { display: flex; align-items: center; justify-content: space-between; padding: 14px; color: #aeb8c7; font-size: 10px; font-weight: 620; cursor: pointer; list-style: none; }
+.advanced-section summary::-webkit-details-marker { display: none; }
+.advanced-section summary .icon { width: 13px; height: 13px; color: #7e8aa0; transition: transform .15s ease; }
+.advanced-section[open] summary .icon { transform: rotate(45deg); }
+.advanced-content { padding: 0 14px 13px; }
+.inspector-footer { padding: 11px 14px; border-top: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #677489; font-size: 8px; letter-spacing: .8px; }
+.inspector-footer > div { display: flex; align-items: center; gap: 3px; }
+.inspector-footer kbd { min-width: 15px; height: 15px; border-radius: 3px; font-size: 8px; }
+.inspector-footer small { margin-left: 5px; font-size: 8px; letter-spacing: 0; color: #8691a2; white-space: nowrap; }
+
+.button { min-height: 35px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; font-size: 10px; font-weight: 650; white-space: nowrap; cursor: pointer; transition: background .14s ease,border-color .14s ease,color .14s ease,transform .14s ease; }
+.button .icon { width: 14px; height: 14px; }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button:disabled { cursor: not-allowed; opacity: .4; }
+.button-primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+.button-primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); }
+.button-secondary { color: #d5dce7; background: #202733; border-color: #343f4f; }
+.button-secondary:hover:not(:disabled) { background: #293444; border-color: #47566c; }
+.button-quiet { color: #a0aabc; background: transparent; border-color: transparent; }
+.button-quiet:hover:not(:disabled) { color: #edf1fa; background: rgba(255,255,255,.05); }
+.button-small { min-height: 31px; padding: 0 10px; font-size: 9px; }
+.button-small .icon { width: 13px; height: 13px; }
+
+.market-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 12px; }
+.market-search { display: flex; align-items: center; gap: 8px; flex: 1 1 680px; width: 100%; min-width: 0; }
+.market-search .search-field { flex: 1 1 auto; min-width: 0; }
+.market-search .button { flex: 0 0 112px; }
+.market-count { color: #8490a2; font-size: 10px; white-space: nowrap; }
+.market-status { min-height: 18px; margin: 0 0 14px; color: #7f8ba0; font-size: 10px; }
+.market-status[data-type="error"] { color: #e18b93; }
+.market-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.market-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); }
+.market-preview { height: 154px; display: grid; place-items: center; overflow: hidden; background: #0d1118; border-bottom: 1px solid var(--border-soft); }
+.market-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.market-no-preview { color: #687589; font-size: 10px; }
+.market-card-body { padding: 12px; }
+.market-card h2 { margin: 0; color: #e7ebf3; font-size: 12px; line-height: 1.45; font-weight: 620; }
+.market-card-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 7px; color: #818da0; font-size: 9px; }
+.market-card-description { margin: 9px 0 11px; color: #a0aabb; font-size: 10px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.market-card-actions { display: flex; gap: 7px; }
+.market-card-actions .button { min-height: 31px; flex: 1; padding: 0 8px; font-size: 9px; }
+.market-files { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border-soft); }
+.market-file-entry { display: flex; align-items: center; gap: 7px; border-top: 1px solid rgba(255,255,255,.035); }
+.market-file-entry .market-file-link { flex: 1; min-width: 0; border-top: 0; }
+.market-import-button { min-height: 25px; padding: 0 8px; border: 1px solid #33466d; border-radius: 4px; background: #18233a; color: #a9bdff; font-size: 8px; cursor: pointer; white-space: nowrap; }
+.market-import-button:hover:not(:disabled) { background: #22365e; color: #fff; }
+.market-import-button:disabled { opacity: .55; cursor: progress; }
+.market-files-title { margin: 0 0 7px; color: #8491a5; font-size: 9px; }
+.market-file-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; color: #c3ccda; font-size: 9px; text-decoration: none; border-top: 1px solid rgba(255,255,255,.035); }
+.market-file-link:hover { color: #fff; }
+.market-file-link span:last-child { color: #8da6ff; white-space: nowrap; }
+.market-message { grid-column: 1/-1; padding: 25px 16px; border: 1px solid var(--border); border-radius: 6px; color: #aab3c1; text-align: center; font-size: 11px; line-height: 1.5; }
+.market-message-actions { display: flex; justify-content: center; margin-top: 12px; }
+.market-more-wrap { display: flex; justify-content: center; padding-top: 16px; }
+.market-source-link { text-decoration: none; }
+.market-source-link:hover { border-color: #46556b; color: #fff; }
+.library-note { padding: 12px 14px; display: flex; align-items: flex-start; gap: 9px; border: 1px solid #293548; border-radius: 6px; color: #8e9caf; background: rgba(51,95,255,.04); font-size: 9px; line-height: 1.6; }
+.library-note .icon { width: 14px; height: 14px; color: #8ba4ff; }
+
+.export-layout { display: grid; grid-template-columns: minmax(0,1fr) 285px; gap: 14px; align-items: start; }
+.export-main { overflow: hidden; }
+.export-main .panel-heading { padding: 19px 18px 16px; }
+.export-file-list { padding: 5px 17px; }
+.export-file-row { min-height: 66px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-soft); }
+.export-file-row:last-child { border-bottom: 0; }
+.export-file-thumb { width: 42px; height: 42px; border: 1px solid #303947; border-radius: 6px; display: grid; place-items: center; overflow: hidden; background-color: #171d27; background-image: linear-gradient(45deg,#242d39 25%,transparent 25%),linear-gradient(-45deg,#242d39 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#242d39 75%),linear-gradient(-45deg,transparent 75%,#242d39 75%); background-size: 10px 10px; background-position: 0 0,0 5px,5px -5px,-5px 0; }
+.export-file-thumb canvas { width: 34px; height: 34px; image-rendering: pixelated; }
+.export-file-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.export-file-copy strong { font-size: 10px; font-weight: 620; }
+.export-file-copy small { color: #7e899c; font-size: 9px; overflow-wrap: anywhere; }
+.file-state { font-size: 9px; color: #78869a; display: inline-flex; align-items: center; gap: 6px; }
+.file-state.ready { color: #69d6a1; }
+.file-state .status-dot { width: 6px; height: 6px; background: #586477; box-shadow: none; }
+.file-state.ready .status-dot { background: var(--green); }
+.export-actions { display: flex; gap: 8px; padding: 15px 17px; border-top: 1px solid var(--border-soft); background: #121720; }
+.export-side { display: flex; flex-direction: column; gap: 13px; }
+.path-panel, .project-panel { padding: 17px 16px; }
+.path-panel h2, .project-panel h2 { margin-top: 6px; font-size: 12px; }
+.path-panel p, .project-panel p { margin: 7px 0 13px; color: #8a96a8; font-size: 9px; line-height: 1.55; }
+.path-code { padding: 11px 12px; margin-bottom: 12px; border: 1px solid #2c3543; border-radius: 5px; background: #0b1017; display: flex; flex-direction: column; color: #b5c0d0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; line-height: 1.9; }
+.path-indent { padding-left: 11px; }.path-indent-2 { padding-left: 22px; }.path-indent-3 { padding-left: 33px; }.path-indent-4 { padding-left: 44px; color: #91aaff; }
+.project-panel .button + .button { margin-top: 5px; }
+.export-footnote { display: flex; align-items: flex-start; gap: 9px; margin-top: 15px; color: #8492a6; font-size: 9px; line-height: 1.6; }
+.export-footnote .icon { color: #8ba4ff; width: 15px; height: 15px; }
+.export-footnote code { color: #d4def2; padding: 2px 4px; background: #1a2230; border-radius: 3px; font-size: 9px; }
+
+.toast-region { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { min-width: 220px; max-width: 340px; display: flex; align-items: center; gap: 9px; padding: 11px 13px; border: 1px solid #344052; border-radius: 7px; background: #171e29; color: #e5eaf3; box-shadow: 0 12px 35px rgba(0,0,0,.35); font-size: 10px; animation: toast-in .18s ease-out; }
+.toast .icon { color: #7e9cff; }
+.toast.error .icon { color: var(--danger); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 1370px) {
+  .editor-layout { grid-template-columns: 185px minmax(300px,1fr) 280px; gap: 10px; }
+  .main-content { padding-left: 20px; padding-right: 20px; }
+  .topbar { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 1120px) {
+  .editor-layout { grid-template-columns: 180px minmax(0,1fr); }
+  .inspector-panel { grid-column: 1/-1; min-height: 0; }
+  .inspector-content { max-height: none; }
+  .controls-root { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .control-section:nth-child(2) { border-right: 1px solid var(--border-soft); }
+  .advanced-section { grid-column: 1/-1; }
+  .inspector-footer { display: none; }
+}
+@media (max-width: 820px) {
+  :root { --sidebar-width: 64px; }
+  .sidebar { padding: 17px 8px 12px; align-items: center; }
+  .brand { padding: 0 0 24px; }
+  .brand-copy, .nav-caption, .nav-item span, .nav-item kbd,   .nav-item { justify-content: center; width: 44px; padding: 0; height: 42px; }
+  .nav-item .icon { width: 18px; height: 18px; }
+    .main-content { padding: 22px 14px 35px; }
+  .topbar { padding: 0 14px; }
+  .save-indicator { display: none; }
+  .topbar-divider { display: none; }
+  .page-heading { align-items: flex-start; }
+  .editor-layout { grid-template-columns: 1fr; }
+  .slot-panel { min-height: 0; }
+  .slot-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .slot-panel-footer { display: none; }
+  .canvas-stage { min-height: 390px; }
+  .inspector-panel { grid-column: auto; }
+  .export-layout { grid-template-columns: 1fr; }
+  .market-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 560px) {
+  .topbar { height: 57px; min-height: 57px; }
+  .breadcrumbs { font-size: 8px; gap: 6px; }
+  .topbar-actions { gap: 3px; }
+  .topbar-actions #undoButton span, .topbar-actions #redoButton span { display: none; }
+  .topbar-actions #headerExportButton span { display: none; }
+  .topbar-actions .button { width: 32px; padding: 0; }
+  .page-heading { display: block; margin-bottom: 18px; }
+  .page-heading h1 { font-size: 21px; }
+  .heading-meta { margin-top: 12px; }
+  .canvas-actions { align-items: stretch; }
+  .canvas-actions-left { flex-wrap: wrap; }
+  .canvas-actions .button { min-height: 34px; }
+  .canvas-actions-left #resetButton { font-size: 0; width: 35px; padding: 0; }
+  .canvas-actions-left #resetButton .icon { width: 15px; height: 15px; }
+  .canvas-actions-left #uploadButton { font-size: 9px; }
+  .controls-root { display: block; }
+  .control-section:nth-child(2) { border-right: 0; }
+  .market-toolbar { align-items: stretch; flex-direction: column; }
+  .market-search { width: 100%; flex-basis: 100%; }
+  .search-field { width: 100%; }
+  .market-grid { grid-template-columns: 1fr; }
+  .market-preview { height: 170px; }
+  .export-actions { flex-direction: column; }
+  .export-actions .button { width: 100%; }
+  .mock-body { grid-template-columns: 75px minmax(0,1fr); }
+  .mock-tabs { gap: 8px; }
+  .mock-content { padding: 14px 9px; }
+  .context-preview { padding: 22px 8px; }
+  .inspector-footer { display: none; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><i class="icon" data-lucide="mouse-pointer-2" aria-hidden="true"></i></div>
+        <div class="brand-copy"><strong>Cursor Studio</strong><span>ROBLOX TOOLKIT</span></div>
+      </div>
+
+      <nav class="side-nav" aria-label="Navegação principal">
+        <span class="nav-caption">ESTÚDIO</span>
+        <button class="nav-item active" data-page="editor"><i class="icon" data-lucide="pen-line" aria-hidden="true"></i><span>Editor</span><kbd>1</kbd></button>
+        <button class="nav-item" data-page="library"><i class="icon" data-lucide="store" aria-hidden="true"></i><span>Marketplace</span><kbd>2</kbd></button>
+        <span class="nav-caption nav-caption-spaced">ARQUIVOS</span>
+        <button class="nav-item" data-page="export"><i class="icon" data-lucide="download" aria-hidden="true"></i><span>Exportar</span><kbd>3</kbd></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-version">CURSOR STUDIO <span>1.0</span></div>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>CURSOR STUDIO</span><span class="crumb-separator">/</span><strong id="pageBreadcrumb">Editor</strong></div>
+        <div class="topbar-actions">
+          <span class="save-indicator" id="saveIndicator"><span class="status-dot"></span>Salvo via cookie</span>
+          <span class="topbar-divider"></span>
+          <button class="button button-quiet button-small" id="undoButton" title="Desfazer (Ctrl+Z)" disabled><i class="icon" data-lucide="undo-2" aria-hidden="true"></i><span>Desfazer</span></button>
+          <button class="button button-quiet button-small" id="redoButton" title="Refazer (Ctrl+Y)" disabled><i class="icon" data-lucide="redo-2" aria-hidden="true"></i><span>Refazer</span></button>
+          <button class="button button-primary button-small" id="headerExportButton"><i class="icon" data-lucide="download" aria-hidden="true"></i><span>Exportar pack</span></button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="page page-active" id="page-editor">
+          <div class="page-heading">
+            <div><div class="eyebrow">ESPAÇO DE TRABALHO</div><h1>Editor de cursores</h1><p>Prepare cada estado do cursor em uma tela de 64 × 64 pixels.</p></div>
+            <div class="heading-meta"><span class="meta-chip"><span class="status-dot"></span>PNG · RGBA · 64 × 64</span></div>
+          </div>
+
+          <div class="editor-layout">
+            <aside class="slot-panel panel">
+              <div class="panel-heading"><div><span class="section-label">ESTADOS</span><h2>Conjunto de cursores</h2></div><span class="count-label" id="readyCount">0/4</span></div>
+              <div class="slot-list" id="slotList">
+                <button class="slot-item active" data-slot="far"><span class="slot-thumb" data-thumb="far"></span><span class="slot-copy"><strong>Cursor padrão</strong><small>ArrowFarCursor.png</small></span><span class="slot-status" data-slot-status="far"></span></button>
+                <button class="slot-item" data-slot="hover"><span class="slot-thumb" data-thumb="hover"></span><span class="slot-copy"><strong>Cursor de interação</strong><small>ArrowCursor.png</small></span><span class="slot-status" data-slot-status="hover"></span></button>
+                <button class="slot-item" data-slot="ibeam"><span class="slot-thumb" data-thumb="ibeam"></span><span class="slot-copy"><strong>Seleção de texto</strong><small>IBeamCursor.png</small></span><span class="slot-status" data-slot-status="ibeam"></span></button>
+                <button class="slot-item" data-slot="shiftlock"><span class="slot-thumb" data-thumb="shiftlock"></span><span class="slot-copy"><strong>Shift Lock</strong><small>MouseLockedCursor.png</small></span><span class="slot-status" data-slot-status="shiftlock"></span></button>
+              </div>
+              <div class="slot-panel-footer"><i class="icon" data-lucide="info" aria-hidden="true"></i><span>Selecione um estado para editar. Imagens importadas aparecem aqui.</span></div>
+            </aside>
+
+            <section class="canvas-panel panel">
+              <div class="canvas-toolbar">
+                <div class="segmented-control" role="tablist" aria-label="Modo de visualização">
+                  <button class="segment active" data-preview="canvas" role="tab" aria-selected="true">Tela de edição</button>
+                  <button class="segment" data-preview="context" role="tab" aria-selected="false">Contexto Roblox</button>
+                </div>
+                <div class="canvas-toolbar-actions">
+                  <button class="icon-button active" id="guidesButton" title="Mostrar guias centrais" aria-pressed="true"><i class="icon" data-lucide="grid-2x2" aria-hidden="true"></i></button>
+                  <span class="zoom-label">400%</span>
+                </div>
+              </div>
+
+              <div class="canvas-stage" id="canvasStage">
+                <div class="stage-topline"><span>PRÉ-VISUALIZAÇÃO</span><span id="stageFilename">ArrowFarCursor.png</span></div>
+                <div class="canvas-workarea">
+                  <div class="canvas-checker">
+                    <canvas id="outputCanvas" width="64" height="64" aria-label="Pré-visualização do cursor em 64 por 64 pixels"></canvas>
+                    <div class="canvas-guides" id="canvasGuides"><span class="guide-h"></span><span class="guide-v"></span><span class="guide-center"></span></div>
+                  </div>
+                </div>
+                <div class="stage-bottomline"><span id="canvasState">Nenhum cursor carregado</span><span id="coordinateReadout">X: 0 · Y: 0</span></div>
+              </div>
+
+              <div class="context-preview hidden" id="contextPreview">
+                <div class="mock-topbar"><div class="mock-logo">ROBLOX</div><div class="mock-tabs"><span>Descobrir</span><span>Marketplace</span><span>Criar</span></div><div class="mock-avatar">CB</div></div>
+                <div class="mock-body"><div class="mock-sidebar"><span class="mock-side-active">Início</span><span>Perfil</span><span>Avatar</span><span>Inventário</span></div><div class="mock-content"><div class="mock-title">Experiências recomendadas</div><div class="mock-game-grid"><div class="mock-game"><div class="mock-game-art art-one"></div><span>Experiência 01</span></div><div class="mock-game"><div class="mock-game-art art-two"></div><span>Experiência 02</span></div><div class="mock-game"><div class="mock-game-art art-three"></div><span>Experiência 03</span></div></div><div class="mock-game-detail"><div><strong>Jogar agora</strong><span>Prévia de interface, sem conexão com a Roblox.</span></div><button type="button" class="mock-play">Jogar</button></div></div></div>
+                <div class="mock-cursor-preview" id="mockCursorPreview"><canvas id="contextCursorCanvas" width="64" height="64"></canvas></div>
+                <p class="context-note">Simulação visual para avaliar contraste e escala. Não altera o cursor do Windows nem o cliente Roblox.</p>
+              </div>
+
+              <div class="canvas-actions">
+                <div class="canvas-actions-left"><button class="button button-secondary" id="uploadButton"><i class="icon" data-lucide="upload" aria-hidden="true"></i>Importar imagem</button><button class="button button-quiet" id="resetButton"><i class="icon" data-lucide="rotate-ccw" aria-hidden="true"></i>Redefinir ajustes</button><button class="button button-quiet" id="clearButton"><i class="icon" data-lucide="trash-2" aria-hidden="true"></i>Limpar imagem</button><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+                <button class="button button-primary" id="downloadButton" disabled><i class="icon" data-lucide="download" aria-hidden="true"></i>Baixar PNG</button>
+              </div>
+              <div class="drop-overlay hidden" id="dropOverlay"><i class="icon" data-lucide="upload" aria-hidden="true"></i><strong>Solte a imagem para importar</strong><span>PNG, JPG ou WebP</span></div>
+            </section>
+
+            <aside class="inspector-panel panel">
+              <div class="inspector-header"><div><span class="section-label">PROPRIEDADES</span><h2 id="inspectorTitle">Cursor padrão</h2></div><button class="icon-button" id="inspectorResetButton" title="Redefinir ajustes"><i class="icon" data-lucide="rotate-ccw" aria-hidden="true"></i></button></div>
+              <div class="inspector-content" id="inspectorContent">
+                <div class="empty-inspector" id="emptyInspector"><div class="empty-icon"><i class="icon" data-lucide="image" aria-hidden="true"></i></div><strong>Comece com um cursor</strong><span>Importe um PNG baixado do catálogo ou do seu computador.</span><button class="button button-primary button-full" id="openLibraryButton">Abrir catálogo</button></div>
+                <div id="controlsRoot" class="controls-root hidden">
+                  <section class="control-section">
+                    <div class="control-section-heading"><h3>Transformação</h3><span>POSIÇÃO E ESCALA</span></div>
+                    <label class="range-control"><span><span>Tamanho</span><output id="sizeValue">28 px</output></span><input id="sizeControl" type="range" min="4" max="64" value="28"></label>
+                    <label class="range-control"><span><span>Rotação</span><output id="rotationValue">0°</output></span><input id="rotationControl" type="range" min="-180" max="180" value="0"></label>
+                    <label class="range-control"><span><span>Opacidade</span><output id="opacityValue">100%</output></span><input id="opacityControl" type="range" min="0" max="100" value="100"></label>
+                    <div class="field-row"><label class="number-field"><span>Deslocamento X</span><input id="offsetXControl" type="number" min="-64" max="64" value="0"></label><label class="number-field"><span>Deslocamento Y</span><input id="offsetYControl" type="number" min="-64" max="64" value="0"></label></div>
+                    <div class="nudge-control"><span>Ajuste fino <small>1 px por passo</small></span><div class="nudge-grid"><button data-nudge="up" aria-label="Mover para cima">↑</button><button data-nudge="left" aria-label="Mover para a esquerda">←</button><button data-nudge="down" aria-label="Mover para baixo">↓</button><button data-nudge="right" aria-label="Mover para a direita">→</button></div></div>
+                  </section>
+
+                  <section class="control-section">
+                    <div class="control-section-heading"><h3>Ponto de alinhamento</h3><span>ÂNCORA</span></div>
+                    <div class="anchor-options"><button class="anchor-option active" data-anchor="tip"><span class="anchor-glyph anchor-tip"></span><span>Ponta</span></button><button class="anchor-option" data-anchor="center"><span class="anchor-glyph anchor-center"></span><span>Centro</span></button></div>
+                    <p class="control-help">A âncora fica alinhada ao centro do arquivo exportado.</p>
+                  </section>
+
+                  <section class="control-section">
+                    <div class="control-section-heading"><h3>Imagem</h3><span>ACABAMENTO</span></div>
+                    <div class="switch-list">
+                      <label class="switch-row"><span><strong>Suavização</strong><small>Interpolação de pixels</small></span><input id="smoothControl" type="checkbox" checked><i></i></label>
+                      <label class="switch-row"><span><strong>Inverter cores</strong><small>Negativo da imagem</small></span><input id="invertControl" type="checkbox"><i></i></label>
+                      <label class="switch-row"><span><strong>Remover fundo sólido</strong><small>Remove a cor conectada às bordas</small></span><input id="removeBgControl" type="checkbox"><i></i></label>
+                      <label class="switch-row"><span><strong>Espelhar horizontal</strong><small>Inverter no eixo X</small></span><input id="flipXControl" type="checkbox"><i></i></label>
+                      <label class="switch-row"><span><strong>Espelhar vertical</strong><small>Inverter no eixo Y</small></span><input id="flipYControl" type="checkbox"><i></i></label>
+                    </div>
+                  </section>
+
+                  <details class="advanced-section">
+                    <summary><span>Ajustes avançados</span><i class="icon" data-lucide="plus" aria-hidden="true"></i></summary>
+                    <div class="advanced-content">
+                      <label class="range-control"><span><span>Brilho</span><output id="brightnessValue">100%</output></span><input id="brightnessControl" type="range" min="0" max="200" value="100"></label>
+                      <label class="range-control"><span><span>Contraste</span><output id="contrastValue">100%</output></span><input id="contrastControl" type="range" min="0" max="200" value="100"></label>
+                      <label class="range-control"><span><span>Saturação</span><output id="saturationValue">100%</output></span><input id="saturationControl" type="range" min="0" max="200" value="100"></label>
+                      <label class="range-control"><span><span>Tolerância do fundo</span><output id="toleranceValue">32</output></span><input id="toleranceControl" type="range" min="0" max="120" value="32"></label>
+                      <div class="field-row"><label class="number-field"><span>Contorno (px)</span><input id="outlineSizeControl" type="number" min="0" max="4" value="0"></label><label class="number-field"><span>Cor do contorno</span><input id="outlineColorControl" type="color" value="#111318"></label></div>
+                      <div class="field-row"><label class="number-field"><span>Sombra</span><select id="shadowControl"><option value="none">Desativada</option><option value="soft">Suave</option><option value="hard">Definida</option></select></label><label class="number-field"><span>Enquadramento</span><select id="fitControl"><option value="contain">Conter</option><option value="cover">Preencher</option></select></label></div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <div class="inspector-footer"><span>ATALHOS</span><div><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><small>Mover · Shift + seta: 5 px</small></div></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-library">
+          <div class="page-heading">
+            <div><div class="eyebrow">MARKETPLACE</div><h1>Cursores</h1><p>Publicações da comunidade Roblox no GameBanana.</p></div>
+            <div class="heading-meta"><a class="meta-chip market-source-link" href="https://gamebanana.com/mods/games/2879" target="_blank" rel="noopener noreferrer"><span class="status-dot" id="marketApiStatus" data-state="checking" aria-label="Conexão não verificada" title="Conexão não verificada"></span> GameBanana</a></div>
+          </div>
+          <div class="market-toolbar">
+            <form class="market-search" id="marketSearchForm">
+              <label class="search-field"><i class="icon" data-lucide="search" aria-hidden="true"></i><input id="marketSearch" type="search" value="cursor" placeholder="Buscar cursores..." autocomplete="off"></label>
+              <button class="button button-primary" id="marketSearchButton" type="submit"><i class="icon" data-lucide="search" aria-hidden="true"></i><span>Buscar</span></button>
+            </form>
+            <span class="market-count" id="marketCount">Conectando à API…</span>
+          </div>
+          <div class="market-status" id="marketStatus" role="status" aria-live="polite">Conectando ao GameBanana…</div>
+          <div class="market-grid" id="marketGrid"></div>
+          <div class="market-more-wrap"><button class="button button-secondary" id="marketMoreButton" type="button" hidden>Carregar mais</button></div>
+        </section>
+
+        <section class="page" id="page-export">
+          <div class="page-heading">
+            <div><div class="eyebrow">SAÍDA</div><h1>Exportar conjunto</h1><p>Gere imagens prontas para colocar na pasta de modificações do launcher.</p></div>
+            <div class="heading-meta"><span class="meta-chip">PNG transparente</span></div>
+          </div>
+          <div class="export-layout">
+            <section class="export-main panel">
+              <div class="panel-heading"><div><span class="section-label">ARQUIVOS PRONTOS</span><h2>Seus cursores</h2></div><span class="count-label" id="exportReadyCount">0/4 prontos</span></div>
+              <div class="export-file-list" id="exportFileList"></div>
+              <div class="export-actions"><button class="button button-primary" id="exportPackButton" disabled><i class="icon" data-lucide="package" aria-hidden="true"></i>Baixar pack Bloxstrap (.zip)</button><button class="button button-secondary" id="exportCurrentButton" disabled><i class="icon" data-lucide="download" aria-hidden="true"></i>Baixar cursor selecionado</button></div>
+            </section>
+            <aside class="export-side">
+              <section class="panel path-panel"><span class="section-label">PASTA DE DESTINO</span><h2>Bloxstrap e Fishstrap</h2><p>Os dois launchers usam a mesma estrutura interna para os arquivos de cursor.</p><div class="path-code"><span>Modifications</span><span class="path-indent">└ content</span><span class="path-indent-2">└ textures</span><span class="path-indent-3">└ Cursors</span><span class="path-indent-4">└ KeyboardMouse</span></div><button class="button button-secondary button-full" id="copyPathButton">Copiar caminho</button></section>
+              <section class="panel project-panel"><span class="section-label">PROJETO</span><h2>Persistência e backup</h2><p>As configurações e miniaturas 64 × 64 são salvas automaticamente em cookies. Exporte o JSON para preservar as imagens originais.</p><button class="button button-secondary button-full" id="saveProjectButton"><i class="icon" data-lucide="download" aria-hidden="true"></i>Salvar projeto (.json)</button><button class="button button-quiet button-full" id="loadProjectButton"><i class="icon" data-lucide="upload" aria-hidden="true"></i>Importar projeto</button><input id="projectInput" type="file" accept="application/json,.json" hidden></section>
+            </aside>
+          </div>
+          <div class="export-footnote"><i class="icon" data-lucide="info" aria-hidden="true"></i><span>O editor só gera os arquivos. Extraia a pasta <code>content</code> dentro de <code>%LOCALAPPDATA%\Bloxstrap\Modifications\</code> ou <code>%LOCALAPPDATA%\Fishstrap\Modifications\</code> e reinicie o Roblox pelo launcher. O editor não altera arquivos do Windows ou do Roblox diretamente.</span></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <script src="https://unpkg.com/lucide@1.90.0/dist/umd/lucide.js"></script>
+  <script>
+const SLOT_CONFIGS = [
+  { id: 'far', title: 'Cursor padrão', filename: 'ArrowFarCursor.png', type: 'arrow', defaultSize: 29 },
+  { id: 'hover', title: 'Cursor de interação', filename: 'ArrowCursor.png', type: 'hand', defaultSize: 30 },
+  { id: 'ibeam', title: 'Seleção de texto', filename: 'IBeamCursor.png', type: 'ibeam', defaultSize: 29 },
+  { id: 'shiftlock', title: 'Shift Lock', filename: 'MouseLockedCursor.png', type: 'reticle', defaultSize: 34 }
+];
+
+const DEFAULT_SETTINGS = {
+  size: 29,
+  rotation: 0,
+  opacity: 100,
+  offsetX: 0,
+  offsetY: 0,
+  anchor: 'tip',
+  smooth: true,
+  invert: false,
+  removeBg: false,
+  flipX: false,
+  flipY: false,
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+  tolerance: 32,
+  outlineSize: 0,
+  outlineColor: '#111318',
+  shadow: 'none',
+  fit: 'contain'
+};
+
+const slots = Object.fromEntries(SLOT_CONFIGS.map(config => [config.id, {
+  imageData: null,
+  sourceName: '',
+  settings: { ...DEFAULT_SETTINGS, size: config.defaultSize }
+}]));
+const imageCache = new Map();
+const history = Object.fromEntries(SLOT_CONFIGS.map(config => [config.id, { undo: [], redo: [], pending: false }]));
+let activeSlotId = 'far';
+let currentPage = 'editor';
+let currentPreview = 'canvas';
+let saveTimer = null;
+let saveRevision = 0;
+let isRestoring = false;
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => Array.from(document.querySelectorAll(selector));
+const outputCanvas = $('#outputCanvas');
+
+function deepCopy(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function getConfig(slotId = activeSlotId) {
+  return SLOT_CONFIGS.find(slot => slot.id === slotId);
+}
+
+function getSlot(slotId = activeSlotId) {
+  return slots[slotId];
+}
+
+function defaultSettings(slotId) {
+  const config = getConfig(slotId);
+  const anchor = config.type === 'arrow' || config.type === 'hand' ? 'tip' : 'center';
+  return { ...DEFAULT_SETTINGS, size: config.defaultSize, anchor };
+}
+
+function toast(message, type = 'success') {
+  const item = document.createElement('div');
+  item.className = `toast${type === 'error' ? ' error' : ''}`;
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('class', 'icon');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', type === 'error' ? '#i-info' : '#i-check');
+  icon.appendChild(use);
+  const text = document.createElement('span');
+  text.textContent = message;
+  item.append(icon, text);
+  $('#toastRegion').appendChild(item);
+  window.setTimeout(() => item.remove(), 3200);
+}
+
+const COOKIE_ROOT = 'cursorstudio';
+const COOKIE_CHUNK_SIZE = 2800;
+const COOKIE_MAX_CHUNKS = 12;
+const COOKIE_MAX_AGE = 31536000;
+
+function cookieEntries() {
+  try {
+    if (!document.cookie) return [];
+    return document.cookie.split(';').map(part => {
+      const separator = part.indexOf('=');
+      return separator < 0
+        ? [part.trim(), '']
+        : [part.slice(0, separator).trim(), part.slice(separator + 1)];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function readCookie(name) {
+  const entry = cookieEntries().find(([key]) => key === name);
+  return entry ? entry[1] : null;
+}
+
+function writeCookie(name, value) {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=${value}; Max-Age=${COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
+  return readCookie(name) === value;
+}
+
+function expireCookie(name) {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
+}
+
+function readSavedWorkspace() {
+  try {
+    const meta = readCookie(`${COOKIE_ROOT}_active`);
+    if (!meta) return null;
+    const separator = meta.lastIndexOf(':');
+    if (separator < 1) return null;
+    const token = meta.slice(0, separator);
+    const count = Number(meta.slice(separator + 1));
+    if (!/^[a-z0-9]+$/.test(token) || !Number.isInteger(count) || count < 1 || count > COOKIE_MAX_CHUNKS) return null;
+    let encoded = '';
+    for (let index = 0; index < count; index++) {
+      const chunk = readCookie(`${COOKIE_ROOT}_${token}_${index}`);
+      if (chunk === null) return null;
+      encoded += chunk;
+    }
+    return JSON.parse(decodeURIComponent(encoded));
+  } catch {
+    return null;
+  }
+}
+
+function removeCookieSet(token) {
+  if (!token) return;
+  const prefix = `${COOKIE_ROOT}_${token}_`;
+  cookieEntries().forEach(([name]) => {
+    if (name.startsWith(prefix)) expireCookie(name);
+  });
+}
+
+async function makeCookieImageData(slotId, slot) {
+  if (!slot.imageData) return null;
+  const image = imageCache.get(slotId) || await loadImageData(slot.imageData);
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  if (!width || !height) return null;
+  const scale = Math.min(64 / width, 64 / height);
+  const drawWidth = Math.max(1, Math.round(width * scale));
+  const drawHeight = Math.max(1, Math.round(height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  context.clearRect(0, 0, 64, 64);
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, Math.round((64 - drawWidth) / 2), Math.round((64 - drawHeight) / 2), drawWidth, drawHeight);
+  return canvas.toDataURL('image/png');
+}
+
+async function createCookieSnapshot() {
+  const snapshot = { version: 1, selectedSlot: activeSlotId, slots: {} };
+  for (const config of SLOT_CONFIGS) {
+    const slot = slots[config.id];
+    snapshot.slots[config.id] = {
+      imageData: await makeCookieImageData(config.id, slot),
+      sourceName: slot.sourceName,
+      settings: deepCopy(slot.settings)
+    };
+  }
+  return snapshot;
+}
+
+function writeSavedWorkspace(data) {
+  try {
+    const encoded = encodeURIComponent(JSON.stringify(data));
+    const chunkCount = Math.ceil(encoded.length / COOKIE_CHUNK_SIZE);
+    if (!chunkCount || chunkCount > COOKIE_MAX_CHUNKS) {
+      setSaveLabel('Limite de cookies excedido');
+      return false;
+    }
+
+    const previousMeta = readCookie(`${COOKIE_ROOT}_active`);
+    const previousToken = previousMeta && previousMeta.includes(':') ? previousMeta.slice(0, previousMeta.lastIndexOf(':')) : null;
+    const token = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+    const written = [];
+
+    for (let index = 0; index < chunkCount; index++) {
+      const name = `${COOKIE_ROOT}_${token}_${index}`;
+      const chunk = encoded.slice(index * COOKIE_CHUNK_SIZE, (index + 1) * COOKIE_CHUNK_SIZE);
+      if (!writeCookie(name, chunk)) {
+        written.forEach(expireCookie);
+        setSaveLabel('Cookies indisponíveis');
+        return false;
+      }
+      written.push(name);
+    }
+
+    if (!writeCookie(`${COOKIE_ROOT}_active`, `${token}:${chunkCount}`)) {
+      written.forEach(expireCookie);
+      setSaveLabel('Cookies indisponíveis');
+      return false;
+    }
+
+    if (previousToken && previousToken !== token) removeCookieSet(previousToken);
+    setSaveLabel('Salvo via cookie');
+    return true;
+  } catch {
+    setSaveLabel('Falha ao salvar cookies');
+    return false;
+  }
+}
+
+function setSaveLabel(label) {
+  const indicator = $('#saveIndicator');
+  indicator.lastChild.textContent = label;
+}
+
+function scheduleSave() {
+  if (isRestoring) return;
+  setSaveLabel('Salvando cookie...');
+  window.clearTimeout(saveTimer);
+  const revision = ++saveRevision;
+  saveTimer = window.setTimeout(async () => {
+    try {
+      const snapshot = await createCookieSnapshot();
+      if (revision !== saveRevision) return;
+      writeSavedWorkspace(snapshot);
+    } catch {
+      setSaveLabel('Falha ao preparar cookies');
+    }
+  }, 450);
+}
+
+function normalizeSettings(input, slotId) {
+  const defaults = defaultSettings(slotId);
+  if (!input || typeof input !== 'object') return defaults;
+  const result = { ...defaults };
+  const ranges = {
+    size: [4, 64], rotation: [-180, 180], opacity: [0, 100], offsetX: [-64, 64], offsetY: [-64, 64],
+    brightness: [0, 200], contrast: [0, 200], saturation: [0, 200], tolerance: [0, 120], outlineSize: [0, 4]
+  };
+  for (const [key, range] of Object.entries(ranges)) {
+    const value = Number(input[key]);
+    if (Number.isFinite(value)) result[key] = Math.min(range[1], Math.max(range[0], value));
+  }
+  for (const key of ['smooth', 'invert', 'removeBg', 'flipX', 'flipY']) {
+    if (typeof input[key] === 'boolean') result[key] = input[key];
+  }
+  if (input.anchor === 'tip' || input.anchor === 'center') result.anchor = input.anchor;
+  if (typeof input.outlineColor === 'string' && /^#[0-9a-f]{6}$/i.test(input.outlineColor)) result.outlineColor = input.outlineColor;
+  if (['none', 'soft', 'hard'].includes(input.shadow)) result.shadow = input.shadow;
+  if (['contain', 'cover'].includes(input.fit)) result.fit = input.fit;
+  return result;
+}
+
+function loadImageData(imageData) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('A imagem não pôde ser lida.'));
+    image.src = imageData;
+  });
+}
+
+async function restoreWorkspace() {
+  isRestoring = true;
+  saveRevision++;
+  window.clearTimeout(saveTimer);
+  const saved = await readSavedWorkspace();
+  if (saved && saved.slots && typeof saved.slots === 'object') {
+    for (const config of SLOT_CONFIGS) {
+      const entry = saved.slots[config.id];
+      if (!entry) continue;
+      slots[config.id].settings = normalizeSettings(entry.settings, config.id);
+      slots[config.id].sourceName = typeof entry.sourceName === 'string' ? entry.sourceName : '';
+      if (typeof entry.imageData === 'string' && entry.imageData.startsWith('data:image/')) {
+        try {
+          const image = await loadImageData(entry.imageData);
+          imageCache.set(config.id, image);
+          slots[config.id].imageData = entry.imageData;
+        } catch {
+          slots[config.id].imageData = null;
+          slots[config.id].sourceName = '';
+        }
+      }
+    }
+    if (SLOT_CONFIGS.some(slot => slot.id === saved.selectedSlot)) activeSlotId = saved.selectedSlot;
+  }
+  isRestoring = false;
+  activateSlot(activeSlotId, false);
+  refreshAll();
+  refreshSlotThumbs();
+  setSaveLabel(saved ? 'Salvo via cookie' : (navigator.cookieEnabled ? 'Pronto' : 'Cookies desativados')); 
+}
+
+function snapshotSlot(slotId) {
+  const slot = getSlot(slotId);
+  return {
+    imageData: slot.imageData,
+    sourceName: slot.sourceName,
+    settings: deepCopy(slot.settings)
+  };
+}
+
+function beginEdit(slotId = activeSlotId) {
+  const record = history[slotId];
+  if (record.pending || isRestoring) return;
+  record.undo.push(snapshotSlot(slotId));
+  if (record.undo.length > 60) record.undo.shift();
+  record.redo = [];
+  record.pending = true;
+  updateHistoryButtons();
+}
+
+function finishEdit(slotId = activeSlotId) {
+  history[slotId].pending = false;
+  updateHistoryButtons();
+}
+
+function pushEdit(slotId = activeSlotId, callback) {
+  beginEdit(slotId);
+  callback();
+  finishEdit(slotId);
+  renderActive();
+  updateGlobalUi();
+  scheduleSave();
+}
+
+async function applySnapshot(slotId, snapshot) {
+  const slot = getSlot(slotId);
+  slot.settings = normalizeSettings(snapshot.settings, slotId);
+  slot.sourceName = snapshot.sourceName || '';
+  slot.imageData = snapshot.imageData || null;
+  if (slot.imageData) {
+    const image = await loadImageData(slot.imageData);
+    imageCache.set(slotId, image);
+  } else {
+    imageCache.delete(slotId);
+  }
+  if (slotId === activeSlotId) renderActive();
+  refreshAll();
+  scheduleSave();
+}
+
+async function undo() {
+  const record = history[activeSlotId];
+  if (!record.undo.length) return;
+  record.redo.push(snapshotSlot(activeSlotId));
+  const snapshot = record.undo.pop();
+  finishEdit(activeSlotId);
+  await applySnapshot(activeSlotId, snapshot);
+  updateHistoryButtons();
+  toast('Alteração desfeita.');
+}
+
+async function redo() {
+  const record = history[activeSlotId];
+  if (!record.redo.length) return;
+  record.undo.push(snapshotSlot(activeSlotId));
+  const snapshot = record.redo.pop();
+  finishEdit(activeSlotId);
+  await applySnapshot(activeSlotId, snapshot);
+  updateHistoryButtons();
+  toast('Alteração refeita.');
+}
+
+function updateHistoryButtons() {
+  $('#undoButton').disabled = history[activeSlotId].undo.length === 0;
+  $('#redoButton').disabled = history[activeSlotId].redo.length === 0;
+}
+
+
+function drawEmptyCanvas(target) {
+  const context = target.getContext('2d');
+  context.clearRect(0, 0, 64, 64);
+}
+
+function removeConnectedBackground(imageData, width, height, tolerance) {
+  const pixels = imageData.data;
+  const corners = [0, width - 1, (height - 1) * width, height * width - 1];
+  const seedIndex = corners.find(index => pixels[index * 4 + 3] > 16);
+  if (seedIndex === undefined) return;
+  const seedOffset = seedIndex * 4;
+  const red = pixels[seedOffset];
+  const green = pixels[seedOffset + 1];
+  const blue = pixels[seedOffset + 2];
+  const visited = new Uint8Array(width * height);
+  const queue = new Int32Array(width * height);
+  let head = 0;
+  let tail = 0;
+  const matches = index => {
+    const offset = index * 4;
+    if (pixels[offset + 3] <= 16) return false;
+    return Math.max(Math.abs(pixels[offset] - red), Math.abs(pixels[offset + 1] - green), Math.abs(pixels[offset + 2] - blue)) <= tolerance;
+  };
+  const add = index => {
+    if (index < 0 || index >= width * height || visited[index] || !matches(index)) return;
+    visited[index] = 1;
+    queue[tail++] = index;
+  };
+  for (let x = 0; x < width; x++) {
+    add(x);
+    add((height - 1) * width + x);
+  }
+  for (let y = 0; y < height; y++) {
+    add(y * width);
+    add(y * width + width - 1);
+  }
+  while (head < tail) {
+    const index = queue[head++];
+    pixels[index * 4 + 3] = 0;
+    const x = index % width;
+    if (x > 0) add(index - 1);
+    if (x < width - 1) add(index + 1);
+    if (index >= width) add(index - width);
+    if (index < width * (height - 1)) add(index + width);
+  }
+}
+
+function getAlphaBounds(imageData, width, height) {
+  const pixels = imageData.data;
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) return null;
+  return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+}
+
+function prepareSprite(image, settings) {
+  const scaleLimit = 512 / Math.max(image.naturalWidth, image.naturalHeight, 1);
+  const width = Math.max(1, Math.round(image.naturalWidth * Math.min(1, scaleLimit)));
+  const height = Math.max(1, Math.round(image.naturalHeight * Math.min(1, scaleLimit)));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.imageSmoothingEnabled = true;
+  context.drawImage(image, 0, 0, width, height);
+  const imageData = context.getImageData(0, 0, width, height);
+  const pixels = imageData.data;
+
+  if (settings.removeBg) removeConnectedBackground(imageData, width, height, settings.tolerance);
+
+  const brightness = settings.brightness / 100;
+  const contrast = settings.contrast / 100;
+  const saturation = settings.saturation / 100;
+  const contrastFactor = contrast;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
+    let r = pixels[i];
+    let g = pixels[i + 1];
+    let b = pixels[i + 2];
+    if (settings.invert) {
+      r = 255 - r;
+      g = 255 - g;
+      b = 255 - b;
+    }
+    r = ((r - 128) * contrastFactor + 128) * brightness;
+    g = ((g - 128) * contrastFactor + 128) * brightness;
+    b = ((b - 128) * contrastFactor + 128) * brightness;
+    const gray = .2126 * r + .7152 * g + .0722 * b;
+    pixels[i] = Math.max(0, Math.min(255, gray + (r - gray) * saturation));
+    pixels[i + 1] = Math.max(0, Math.min(255, gray + (g - gray) * saturation));
+    pixels[i + 2] = Math.max(0, Math.min(255, gray + (b - gray) * saturation));
+  }
+  context.putImageData(imageData, 0, 0);
+  const bounds = getAlphaBounds(imageData, width, height);
+  if (!bounds) return null;
+  const cropped = document.createElement('canvas');
+  cropped.width = bounds.width;
+  cropped.height = bounds.height;
+  cropped.getContext('2d').drawImage(canvas, bounds.x, bounds.y, bounds.width, bounds.height, 0, 0, bounds.width, bounds.height);
+  return cropped;
+}
+
+function drawTransformed(context, sprite, settings, offsetX = 0, offsetY = 0, alpha = 1) {
+  const ratio = settings.fit === 'cover'
+    ? Math.max(settings.size / sprite.width, settings.size / sprite.height)
+    : Math.min(settings.size / sprite.width, settings.size / sprite.height);
+  const drawWidth = Math.max(1, sprite.width * ratio);
+  const drawHeight = Math.max(1, sprite.height * ratio);
+  const x = settings.anchor === 'tip' ? 0 : -drawWidth / 2;
+  const y = settings.anchor === 'tip' ? 0 : -drawHeight / 2;
+  context.save();
+  context.translate(32 + settings.offsetX + offsetX, 32 + settings.offsetY + offsetY);
+  context.rotate(settings.rotation * Math.PI / 180);
+  context.scale(settings.flipX ? -1 : 1, settings.flipY ? -1 : 1);
+  context.globalAlpha = alpha;
+  context.imageSmoothingEnabled = settings.smooth;
+  context.imageSmoothingQuality = settings.smooth ? 'high' : 'low';
+  if (settings.shadow !== 'none' && offsetX === 0 && offsetY === 0) {
+    context.shadowColor = settings.shadow === 'soft' ? 'rgba(0,0,0,.42)' : 'rgba(0,0,0,.75)';
+    context.shadowBlur = settings.shadow === 'soft' ? 3 : 1;
+    context.shadowOffsetX = settings.shadow === 'soft' ? 1 : 2;
+    context.shadowOffsetY = settings.shadow === 'soft' ? 2 : 2;
+  }
+  context.drawImage(sprite, x, y, drawWidth, drawHeight);
+  context.restore();
+}
+
+function renderSlotToCanvas(slotId, targetCanvas) {
+  const image = imageCache.get(slotId);
+  const context = targetCanvas.getContext('2d');
+  context.clearRect(0, 0, 64, 64);
+  if (!image) return false;
+  const settings = getSlot(slotId).settings;
+  const sprite = prepareSprite(image, settings);
+  if (!sprite) return false;
+  if (settings.outlineSize > 0) {
+    const mask = document.createElement('canvas');
+    mask.width = sprite.width;
+    mask.height = sprite.height;
+    const maskContext = mask.getContext('2d');
+    maskContext.drawImage(sprite, 0, 0);
+    maskContext.globalCompositeOperation = 'source-in';
+    maskContext.fillStyle = settings.outlineColor;
+    maskContext.fillRect(0, 0, mask.width, mask.height);
+    const count = Math.max(8, settings.outlineSize * 8);
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count;
+      drawTransformed(context, mask, settings, Math.cos(angle) * settings.outlineSize, Math.sin(angle) * settings.outlineSize, settings.opacity / 100);
+    }
+  }
+  drawTransformed(context, sprite, settings, 0, 0, settings.opacity / 100);
+  return true;
+}
+
+function updateControlValues(settings) {
+  const fields = {
+    sizeControl: settings.size, rotationControl: settings.rotation, opacityControl: settings.opacity,
+    offsetXControl: settings.offsetX, offsetYControl: settings.offsetY, smoothControl: settings.smooth,
+    invertControl: settings.invert, removeBgControl: settings.removeBg, flipXControl: settings.flipX,
+    flipYControl: settings.flipY, brightnessControl: settings.brightness, contrastControl: settings.contrast,
+    saturationControl: settings.saturation, toleranceControl: settings.tolerance,
+    outlineSizeControl: settings.outlineSize, outlineColorControl: settings.outlineColor,
+    shadowControl: settings.shadow, fitControl: settings.fit
+  };
+  for (const [id, value] of Object.entries(fields)) {
+    const element = document.getElementById(id);
+    if (element) element.value = String(value);
+  }
+  $('#sizeValue').textContent = `${settings.size} px`;
+  $('#rotationValue').textContent = `${settings.rotation}°`;
+  $('#opacityValue').textContent = `${settings.opacity}%`;
+  $('#brightnessValue').textContent = `${settings.brightness}%`;
+  $('#contrastValue').textContent = `${settings.contrast}%`;
+  $('#saturationValue').textContent = `${settings.saturation}%`;
+  $('#toleranceValue').textContent = String(settings.tolerance);
+  $$('[data-anchor]').forEach(button => button.classList.toggle('active', button.dataset.anchor === settings.anchor));
+}
+
+function renderActive() {
+  const slot = getSlot();
+  const config = getConfig();
+  $('#inspectorTitle').textContent = config.title;
+  $('#stageFilename').textContent = config.filename;
+  const ready = renderSlotToCanvas(activeSlotId, outputCanvas);
+  $('#emptyInspector').classList.toggle('hidden', ready);
+  $('#controlsRoot').classList.toggle('hidden', !ready);
+  $('#downloadButton').disabled = !ready;
+  $('#canvasState').textContent = ready ? (slot.sourceName || 'Cursor pronto para exportação') : 'Nenhum cursor carregado';
+  $('#coordinateReadout').textContent = `X: ${slot.settings.offsetX} · Y: ${slot.settings.offsetY}`;
+  updateControlValues(slot.settings);
+  updateContextPreview();
+  updateHistoryButtons();
+  refreshSlotThumb(activeSlotId, true);
+}
+
+function refreshSlotThumb(slotId, useActiveCanvas = false) {
+  const wrapper = document.querySelector(`[data-thumb="${slotId}"]`);
+  if (!wrapper) return;
+  wrapper.replaceChildren();
+  if (!imageCache.has(slotId)) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  if (useActiveCanvas && slotId === activeSlotId) context.drawImage(outputCanvas, 0, 0);
+  else renderSlotToCanvas(slotId, canvas);
+  wrapper.appendChild(canvas);
+}
+
+function refreshSlotThumbs() {
+  SLOT_CONFIGS.forEach(config => refreshSlotThumb(config.id, config.id === activeSlotId));
+}
+
+function refreshAll() {
+  renderActive();
+  updateGlobalUi();
+  renderExportList();
+}
+
+function activateSlot(slotId, persist = true) {
+  if (!slots[slotId]) return;
+  activeSlotId = slotId;
+  $$('.slot-item').forEach(button => button.classList.toggle('active', button.dataset.slot === slotId));
+  renderActive();
+  updateGlobalUi();
+  if (persist) scheduleSave();
+}
+
+function readySlotCount() {
+  return SLOT_CONFIGS.filter(config => imageCache.has(config.id)).length;
+}
+
+function updateGlobalUi() {
+  const ready = readySlotCount();
+  $('#readyCount').textContent = `${ready}/4`;
+  $('#exportReadyCount').textContent = `${ready}/4 prontos`;
+  $('#downloadButton').disabled = !imageCache.has(activeSlotId);
+  $('#clearButton').disabled = !imageCache.has(activeSlotId);
+  $('#resetButton').disabled = !imageCache.has(activeSlotId);
+  $('#inspectorResetButton').disabled = !imageCache.has(activeSlotId);
+  $('#headerExportButton').disabled = ready === 0;
+  $('#exportPackButton').disabled = ready === 0;
+  $('#exportCurrentButton').disabled = !imageCache.has(activeSlotId);
+  for (const config of SLOT_CONFIGS) {
+    const dot = document.querySelector(`[data-slot-status="${config.id}"]`);
+    if (dot) dot.classList.toggle('ready', imageCache.has(config.id));
+  }
+}
+
+async function setSlotImage(slotId, imageData, sourceName) {
+  const image = await loadImageData(imageData);
+  if (image.naturalWidth > 4096 || image.naturalHeight > 4096) throw new Error('A imagem precisa ter no máximo 4096 × 4096 pixels.');
+  const slot = getSlot(slotId);
+  slot.imageData = imageData;
+  slot.sourceName = sourceName || 'Imagem importada';
+  imageCache.set(slotId, image);
+  if (slotId === activeSlotId) renderActive();
+  updateGlobalUi();
+  scheduleSave();
+}
+
+async function importImageFile(file) {
+  if (!file) return;
+  const targetSlotId = activeSlotId;
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+    toast('Formato inválido. Use PNG, JPG ou WebP.', 'error');
+    return;
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    toast('A imagem excede o limite de 12 MB.', 'error');
+    return;
+  }
+  try {
+    finishEdit(targetSlotId);
+    beginEdit(targetSlotId);
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
+      reader.readAsDataURL(file);
+    });
+    await setSlotImage(targetSlotId, data, file.name);
+    finishEdit(targetSlotId);
+    if (targetSlotId === activeSlotId) updateHistoryButtons();
+    toast(`${file.name} importado.`);
+  } catch (error) {
+    finishEdit(targetSlotId);
+    if (targetSlotId === activeSlotId) updateHistoryButtons();
+    toast(error.message || 'Falha ao importar imagem.', 'error');
+  }
+  $('#imageInput').value = '';
+}
+
+function resetSettings() {
+  if (!imageCache.has(activeSlotId)) return;
+  pushEdit(activeSlotId, () => {
+    getSlot().settings = defaultSettings(activeSlotId);
+  });
+  toast('Ajustes redefinidos.');
+}
+
+function clearActiveCursor() {
+  if (!imageCache.has(activeSlotId)) return;
+  pushEdit(activeSlotId, () => {
+    getSlot().imageData = null;
+    getSlot().sourceName = '';
+    imageCache.delete(activeSlotId);
+  });
+  toast('Imagem removida do estado selecionado.');
+}
+
+
+
+const GAMEBANANA_PROXY = '/api/marketplace';
+const ROBLOX_GAMEBANANA_ID = 2879;
+const MARKET_PAGE_SIZE = 15;
+const marketplace = {
+  query: 'cursor',
+  page: 0,
+  records: [],
+  loading: false,
+  complete: false,
+  requestId: 0,
+  details: new Map(),
+  error: false
+};
+
+function marketImageUrl(record) {
+  const images = record?._aPreviewMedia?._aImages;
+  if (Array.isArray(images)) {
+    const item = images.find(image => image && image._sBaseUrl && (image._sFile220 || image._sFile100 || image._sFile));
+    if (item) {
+      const file = item._sFile220 || item._sFile100 || item._sFile;
+      return `${String(item._sBaseUrl).replace(/\/$/, '')}/${String(file).replace(/^\//, '')}`;
+    }
+  }
+  return record?._sPreviewUrl || record?._sPreviewImageUrl || '';
+}
+
+function marketRecordId(record) {
+  const direct = Number(record?._idRow || record?.id);
+  if (Number.isSafeInteger(direct) && direct > 0) return direct;
+  const profile = String(record?._sProfileUrl || record?.profile_url || '');
+  const match = profile.match(/\/mods\/(\d+)/i);
+  return match ? Number(match[1]) : 0;
+}
+
+function marketProfileUrl(record) {
+  const candidate = String(record?._sProfileUrl || record?.profile_url || '');
+  if (/^https:\/\/gamebanana\.com\/mods\/\d+/.test(candidate)) return candidate;
+  const id = marketRecordId(record);
+  return id ? `https://gamebanana.com/mods/${id}` : 'https://gamebanana.com/games/2879';
+}
+
+function marketAuthor(record) {
+  const submitter = record?._aSubmitter;
+  if (typeof submitter === 'string') return submitter;
+  return submitter?._sName || submitter?._sUsername || submitter?._sProfileUrl?.split('/').filter(Boolean).pop() || 'Autor não informado';
+}
+
+function marketRecordsFrom(payload) {
+  return payload && Array.isArray(payload._aRecords) ? payload._aRecords : [];
+}
+
+function setMarketplaceApiState(state) {
+  const indicator = $('#marketApiStatus');
+  if (!indicator) return;
+  indicator.classList.remove('is-online', 'is-offline');
+  if (state === 'online') indicator.classList.add('is-online');
+  if (state === 'offline') indicator.classList.add('is-offline');
+  const label = state === 'online' ? 'GameBanana conectado' : state === 'offline' ? 'Falha na conexão com GameBanana' : 'Verificando conexão com GameBanana';
+  indicator.dataset.state = state;
+  indicator.title = label;
+  indicator.setAttribute('aria-label', label);
+}
+
+function marketplaceFallbackUrl() {
+  const url = new URL('https://gamebanana.com/search');
+  url.searchParams.set('_sSearchString', marketplace.query || 'cursor');
+  url.searchParams.set('_idGameRow', String(ROBLOX_GAMEBANANA_ID));
+  url.searchParams.set('_sModelName', 'Mod');
+  return url.toString();
+}
+
+async function gameBananaRequest(path, signal) {
+  const response = await fetch(`${GAMEBANANA_PROXY}${path}`, {
+    method: 'GET',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+    signal
+  });
+
+  const text = await response.text();
+  let payload;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error('O proxy retornou uma resposta inválida.');
+  }
+
+  if (!response.ok) {
+    throw new Error(payload?.error || `Falha no proxy (HTTP ${response.status}).`);
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new Error('A API retornou dados em formato inesperado.');
+  }
+  if (path.startsWith('/search') && (!Array.isArray(payload._aRecords) || !payload._aMetadata || typeof payload._aMetadata !== 'object' || Array.isArray(payload._aMetadata))) {
+    throw new Error('A resposta de busca não contém os campos esperados.');
+  }
+  if (path.startsWith('/items/') && (!Number.isSafeInteger(Number(payload._idRow)) || !Array.isArray(payload._aFiles))) {
+    throw new Error('A publicação não contém a lista de arquivos esperada.');
+  }
+  return payload;
+}
+
+function setMarketMessage(message, type = 'info') {
+  const status = $('#marketStatus');
+  status.textContent = message;
+  status.dataset.type = type;
+}
+
+function marketCard(record) {
+  const id = marketRecordId(record);
+  const article = document.createElement('article');
+  article.className = 'market-card';
+  article.dataset.modId = String(id);
+
+  const preview = document.createElement('a');
+  preview.className = 'market-preview';
+  preview.href = marketProfileUrl(record);
+  preview.target = '_blank';
+  preview.rel = 'noopener noreferrer';
+  preview.setAttribute('aria-label', `Abrir publicação ${record._sName || 'no GameBanana'}`);
+  const imageUrl = marketImageUrl(record);
+  if (imageUrl && /^https:\/\/images\.gamebanana\.com\//i.test(imageUrl)) {
+    const image = document.createElement('img');
+    image.src = imageUrl;
+    image.alt = `Prévia original: ${record._sName || 'mod do Roblox'}`;
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => {
+      const label = document.createElement('span');
+      label.className = 'market-no-preview';
+      label.textContent = 'Prévia indisponível';
+      preview.replaceChildren(label);
+    }, { once: true });
+    preview.appendChild(image);
+  } else {
+    const label = document.createElement('span');
+    label.className = 'market-no-preview';
+    label.textContent = 'Sem imagem de prévia';
+    preview.appendChild(label);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'market-card-body';
+  const title = document.createElement('h2');
+  title.textContent = record._sName || 'Título indisponível';
+  const meta = document.createElement('div');
+  meta.className = 'market-card-meta';
+  const author = document.createElement('span');
+  author.textContent = `Por ${marketAuthor(record)}`;
+  meta.append(author);
+
+  const actions = document.createElement('div');
+  actions.className = 'market-card-actions';
+  const pageLink = document.createElement('a');
+  pageLink.className = 'button button-secondary';
+  pageLink.href = marketProfileUrl(record);
+  pageLink.target = '_blank';
+  pageLink.rel = 'noopener noreferrer';
+  pageLink.textContent = 'Ver publicação';
+  const filesButton = document.createElement('button');
+  filesButton.type = 'button';
+  filesButton.className = 'button button-primary';
+  filesButton.dataset.marketAction = 'files';
+  filesButton.textContent = 'Arquivos';
+  filesButton.disabled = !id;
+  actions.append(pageLink, filesButton);
+  const fileArea = document.createElement('div');
+  fileArea.className = 'market-files';
+  fileArea.hidden = true;
+  body.append(title, meta, actions, fileArea);
+  article.append(preview, body);
+  return article;
+}
+
+function renderMarketplace(append = false) {
+  const grid = $('#marketGrid');
+  if (!append) grid.replaceChildren();
+
+  if (!marketplace.records.length) {
+    const message = document.createElement('div');
+    message.className = 'market-message';
+    if (marketplace.loading) {
+      message.textContent = 'Buscando…';
+    } else if (marketplace.error) {
+      message.textContent = 'Não foi possível conectar ao GameBanana.';
+      const actions = document.createElement('div');
+      actions.className = 'market-message-actions';
+      const fallback = document.createElement('a');
+      fallback.className = 'button button-secondary';
+      fallback.href = marketplaceFallbackUrl();
+      fallback.target = '_blank';
+      fallback.rel = 'noopener noreferrer';
+      fallback.textContent = 'Abrir pesquisa no GameBanana';
+      actions.appendChild(fallback);
+      message.appendChild(actions);
+    } else {
+      message.textContent = marketplace.complete ? 'Nenhum resultado encontrado.' : 'Nenhum resultado nesta página.';
+    }
+    grid.appendChild(message);
+  } else {
+    const records = append ? marketplace.records.slice(-MARKET_PAGE_SIZE) : marketplace.records;
+    for (const record of records) {
+      const id = marketRecordId(record);
+      if (id && grid.querySelector(`[data-mod-id="${id}"]`)) continue;
+      grid.appendChild(marketCard(record));
+    }
+    if (marketplace.error) {
+      const errorMessage = document.createElement('div');
+      errorMessage.className = 'market-message';
+      errorMessage.textContent = 'Não foi possível carregar mais resultados.';
+      const actions = document.createElement('div');
+      actions.className = 'market-message-actions';
+      const fallback = document.createElement('a');
+      fallback.className = 'button button-secondary';
+      fallback.href = marketplaceFallbackUrl();
+      fallback.target = '_blank';
+      fallback.rel = 'noopener noreferrer';
+      fallback.textContent = 'Abrir pesquisa no GameBanana';
+      actions.appendChild(fallback);
+      errorMessage.appendChild(actions);
+      grid.appendChild(errorMessage);
+    }
+  }
+
+  $('#marketCount').textContent = marketplace.records.length ? `${marketplace.records.length} publicação(ões)` : '';
+  $('#marketMoreButton').hidden = marketplace.error || marketplace.complete;
+  $('#marketMoreButton').disabled = marketplace.loading;
+  $('#marketSearchButton').disabled = marketplace.loading;
+  $('#marketSearchButton').innerHTML = marketplace.loading
+    ? '<i class="icon" data-lucide="loader-circle" aria-hidden="true"></i><span>Buscando</span>'
+    : '<i class="icon" data-lucide="search" aria-hidden="true"></i><span>Buscar</span>';
+  if (window.lucide?.createIcons) window.lucide.createIcons();
+}
+
+async function loadMarketplace(reset = true) {
+  if (marketplace.loading) return;
+  const query = ($('#marketSearch').value || 'cursor').trim() || 'cursor';
+  if (reset) {
+    marketplace.query = query;
+    marketplace.page = 0;
+    marketplace.records = [];
+    marketplace.complete = false;
+    marketplace.details.clear();
+    marketplace.error = false;
+    $('#marketGrid').replaceChildren();
+  }
+  if (marketplace.complete) return;
+
+  marketplace.loading = true;
+  const requestId = ++marketplace.requestId;
+  setMarketplaceApiState('checking');
+  setMarketMessage('Conectando ao GameBanana…');
+  renderMarketplace(!reset);
+
+  try {
+    const params = new URLSearchParams({
+      q: marketplace.query,
+      page: String(marketplace.page + 1)
+    });
+    const payload = await gameBananaRequest(`/search?${params.toString()}`);
+    if (requestId !== marketplace.requestId) return;
+
+    const apiRecords = marketRecordsFrom(payload);
+    const records = apiRecords.filter(record => marketRecordId(record) && record._bIsNsfw !== true && record._bHasContentRatings !== true);
+    const existing = new Set(marketplace.records.map(marketRecordId));
+    const fresh = records.filter(record => !existing.has(marketRecordId(record)));
+    marketplace.records.push(...fresh);
+    marketplace.page += 1;
+
+    const metadata = payload._aMetadata;
+    const total = Number(metadata._nRecordCount || 0);
+    const perPage = Number(metadata._nPerpage || MARKET_PAGE_SIZE);
+    if (typeof metadata._bIsComplete === 'boolean') {
+      marketplace.complete = metadata._bIsComplete;
+    } else if (total > 0 && Number.isFinite(perPage) && perPage > 0) {
+      marketplace.complete = marketplace.page * perPage >= total;
+    } else {
+      marketplace.complete = apiRecords.length < MARKET_PAGE_SIZE;
+    }
+    marketplace.error = false;
+    setMarketplaceApiState('online');
+
+    if (marketplace.records.length) {
+      setMarketMessage(`${marketplace.records.length} resultado(s).`);
+    } else {
+      setMarketMessage(`Nenhum resultado para “${marketplace.query}”.`);
+    }
+    renderMarketplace(false);
+  } catch (error) {
+    if (requestId !== marketplace.requestId) return;
+    marketplace.complete = true;
+    marketplace.error = true;
+    setMarketplaceApiState('offline');
+    setMarketMessage('Não foi possível conectar ao GameBanana.', 'error');
+    renderMarketplace(false);
+  } finally {
+    if (requestId === marketplace.requestId) {
+      marketplace.loading = false;
+      renderMarketplace(false);
+    }
+  }
+}
+
+function safeFileDownloadUrl(file) {
+  const id = Number(file?._idRow || file?.id);
+  if (Number.isSafeInteger(id) && id > 0) return `https://gamebanana.com/dl/${id}`;
+  const candidate = String(file?._sDownloadUrl || '');
+  try {
+    const url = new URL(candidate);
+    if (url.protocol === 'https:' && (url.hostname === 'gamebanana.com' || url.hostname.endsWith('.gamebanana.com'))) return url.href;
+  } catch {}
+  return '';
+}
+
+function formatFileSize(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value <= 0) return '';
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(0)} KB`;
+  return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function showMarketplaceFiles(card, record) {
+  const area = card.querySelector('.market-files');
+  const button = card.querySelector('[data-market-action="files"]');
+  if (!area || !button) return;
+  if (!area.hidden) {
+    area.hidden = true;
+    button.textContent = 'Arquivos';
+    return;
+  }
+  area.hidden = false;
+  area.replaceChildren();
+  const id = marketRecordId(record);
+  const cached = marketplace.details.get(id);
+  if (cached) {
+    renderMarketplaceFiles(area, cached);
+    button.textContent = 'Ocultar arquivos';
+    return;
+  }
+  setMarketplaceApiState('checking');
+  const loading = document.createElement('p');
+  loading.className = 'market-files-title';
+  loading.textContent = 'Consultando os arquivos da publicação…';
+  area.appendChild(loading);
+  button.disabled = true;
+  try {
+    const details = await gameBananaRequest(`/items/${id}`);
+    marketplace.details.set(id, details);
+    setMarketplaceApiState('online');
+    renderMarketplaceFiles(area, details);
+    button.textContent = 'Ocultar arquivos';
+  } catch (error) {
+    setMarketplaceApiState('offline');
+    area.replaceChildren();
+    const message = document.createElement('p');
+    message.className = 'market-files-title';
+    message.textContent = `Não foi possível ler a lista de arquivos: ${error.message || 'erro de rede'}`;
+    area.appendChild(message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderMarketplaceFiles(area, details) {
+  area.replaceChildren();
+  if (details?._bIsNsfw === true) {
+    const warning = document.createElement('p');
+    warning.className = 'market-files-title';
+    warning.textContent = 'Esta publicação está marcada como conteúdo adulto e não será disponibilizada pelo editor.';
+    area.appendChild(warning);
+    return;
+  }
+  if (details?._bIsNsfw !== false && details?._bIsNsfw !== 0) {
+    const warning = document.createElement('p');
+    warning.className = 'market-files-title';
+    warning.textContent = 'A classificação de segurança não foi confirmada pela API. Abra a publicação original para verificar os detalhes e os arquivos.';
+    area.appendChild(warning);
+    return;
+  }
+  const files = Array.isArray(details?._aFiles) ? details._aFiles : [];
+  if (!files.length) {
+    const message = document.createElement('p');
+    message.className = 'market-files-title';
+    message.textContent = 'A publicação não disponibilizou arquivos para download pela API.';
+    area.appendChild(message);
+    return;
+  }
+  const heading = document.createElement('p');
+  heading.className = 'market-files-title';
+  heading.textContent = 'Arquivos enviados pelo criador';
+  area.appendChild(heading);
+  files.forEach((file, index) => {
+    const url = safeFileDownloadUrl(file);
+    if (!url) return;
+    const entry = document.createElement('div');
+    entry.className = 'market-file-entry';
+    const link = document.createElement('a');
+    link.className = 'market-file-link';
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const name = document.createElement('span');
+    name.textContent = file._sFile || file._sDescription || 'Download original';
+    const size = document.createElement('span');
+    size.textContent = formatFileSize(file._nFilesize || file._nFileSize || file._nSize) || 'Baixar';
+    link.append(name, size);
+    entry.appendChild(link);
+    if (/\.zip$/i.test(String(file._sFile || ''))) {
+      const importButton = document.createElement('button');
+      importButton.type = 'button';
+      importButton.className = 'market-import-button';
+      importButton.dataset.marketImport = String(index);
+      importButton.textContent = 'Importar no editor';
+      entry.appendChild(importButton);
+    }
+    area.appendChild(entry);
+  });
+  if (!area.querySelector('a')) {
+    const message = document.createElement('p');
+    message.className = 'market-files-title';
+    message.textContent = 'Não foi possível validar o endereço de download retornado pela API.';
+    area.appendChild(message);
+  }
+}
+
+async function readZipPngEntries(buffer) {
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  const searchStart = Math.max(0, view.byteLength - 65557);
+  let eocd = -1;
+  for (let offset = view.byteLength - 22; offset >= searchStart; offset--) {
+    if (view.getUint32(offset, true) === 0x06054b50) {
+      eocd = offset;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error('O arquivo não contém uma estrutura ZIP válida.');
+  const entryCount = view.getUint16(eocd + 10, true);
+  let centralOffset = view.getUint32(eocd + 16, true);
+  const entries = [];
+  const decoder = new TextDecoder();
+  for (let index = 0; index < entryCount; index++) {
+    if (view.getUint32(centralOffset, true) !== 0x02014b50) break;
+    const method = view.getUint16(centralOffset + 10, true);
+    const compressedSize = view.getUint32(centralOffset + 20, true);
+    const uncompressedSize = view.getUint32(centralOffset + 24, true);
+    const nameLength = view.getUint16(centralOffset + 28, true);
+    const extraLength = view.getUint16(centralOffset + 30, true);
+    const commentLength = view.getUint16(centralOffset + 32, true);
+    const localOffset = view.getUint32(centralOffset + 42, true);
+    const name = decoder.decode(bytes.subarray(centralOffset + 46, centralOffset + 46 + nameLength)).replace(/\\/g, '/');
+    centralOffset += 46 + nameLength + extraLength + commentLength;
+    if (!/\.png$/i.test(name) || name.endsWith('/')) continue;
+    if (uncompressedSize > 20 * 1024 * 1024 || compressedSize > 20 * 1024 * 1024) continue;
+    if (view.getUint32(localOffset, true) !== 0x04034b50) continue;
+    const localNameLength = view.getUint16(localOffset + 26, true);
+    const localExtraLength = view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
+    let output;
+    if (method === 0) output = compressed.slice();
+    else if (method === 8 && typeof DecompressionStream === 'function') {
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      output = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else {
+      continue;
+    }
+    if (output.length !== uncompressedSize || output.length < 8 || output[0] !== 0x89 || output[1] !== 0x50 || output[2] !== 0x4e || output[3] !== 0x47) continue;
+    entries.push({ name, bytes: output });
+  }
+  return entries;
+}
+
+function zipEntryToDataUrl(entry) {
+  const blob = new Blob([entry.bytes], { type: 'image/png' });
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Não foi possível ler uma imagem PNG do pacote.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function importGameBananaZip(file, button) {
+  const fileId = Number(file?._idRow || file?.id);
+  if (!Number.isSafeInteger(fileId) || fileId <= 0) {
+    toast('O GameBanana não retornou um identificador de arquivo válido.', 'error');
+    return;
+  }
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = 'Baixando…';
+  try {
+    const response = await fetch(`${GAMEBANANA_PROXY}/downloads/${fileId}`, { credentials: 'same-origin', headers: { Accept: 'application/octet-stream' } });
+    if (!response.ok) throw new Error(`Download respondeu HTTP ${response.status}.`);
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength > 60 * 1024 * 1024) throw new Error('O pacote excede o limite de importação de 60 MB.');
+    button.textContent = 'Extraindo…';
+    const entries = await readZipPngEntries(buffer);
+    const expected = new Map(SLOT_CONFIGS.map(config => [config.filename.toLowerCase(), config.id]));
+    const matched = entries.filter(entry => expected.has(entry.name.split('/').pop().toLowerCase()));
+    if (!matched.length) throw new Error('Esse ZIP não contém os nomes de cursor Roblox reconhecidos. Extraia o pacote e importe os PNGs manualmente.');
+    let imported = 0;
+    for (const entry of matched) {
+      const fileName = entry.name.split('/').pop();
+      const slotId = expected.get(fileName.toLowerCase());
+      finishEdit(slotId);
+      beginEdit(slotId);
+      await setSlotImage(slotId, await zipEntryToDataUrl(entry), fileName);
+      finishEdit(slotId);
+      imported++;
+    }
+    activateSlot(activeSlotId, false);
+    refreshAll();
+    refreshSlotThumbs();
+    updateHistoryButtons();
+    selectPage('editor');
+    toast(`${imported} cursor(es) real(is) importado(s) do pacote GameBanana.`);
+  } catch (error) {
+    toast(`${error.message || 'Falha ao importar o ZIP.'} Use o link de download original para extrair manualmente.`, 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+function selectPage(page) {
+  currentPage = page;
+  $$('.page').forEach(section => section.classList.toggle('page-active', section.id === `page-${page}`));
+  $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.page === page));
+  $('#pageBreadcrumb').textContent = page === 'editor' ? 'Editor' : page === 'library' ? 'Marketplace' : 'Exportar';
+  if (page === 'library') renderMarketplace(false);
+  if (page === 'export') renderExportList();
+}
+
+
+function renderExportList() {
+  const container = $('#exportFileList');
+  if (!container) return;
+  container.replaceChildren();
+  for (const config of SLOT_CONFIGS) {
+    const row = document.createElement('div');
+    row.className = 'export-file-row';
+    const thumb = document.createElement('div');
+    thumb.className = 'export-file-thumb';
+    if (imageCache.has(config.id)) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      renderSlotToCanvas(config.id, canvas);
+      thumb.appendChild(canvas);
+    }
+    const copy = document.createElement('div');
+    copy.className = 'export-file-copy';
+    const name = document.createElement('strong');
+    name.textContent = config.title;
+    const filename = document.createElement('small');
+    filename.textContent = config.filename;
+    copy.append(name, filename);
+    const state = document.createElement('span');
+    state.className = `file-state${imageCache.has(config.id) ? ' ready' : ''}`;
+    const dot = document.createElement('i');
+    dot.className = 'status-dot';
+    const stateText = document.createElement('span');
+    stateText.textContent = imageCache.has(config.id) ? 'Pronto' : 'Pendente';
+    state.append(dot, stateText);
+    row.append(thumb, copy, state);
+    container.appendChild(row);
+  }
+}
+
+function dataUrlToBytes(dataUrl) {
+  const encoded = dataUrl.split(',')[1] || '';
+  const binary = atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function crc32(bytes) {
+  let crc = -1;
+  for (let i = 0; i < bytes.length; i++) {
+    crc ^= bytes[i];
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+  }
+  return (crc ^ -1) >>> 0;
+}
+
+function zipStored(files) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  const dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const encoder = new TextEncoder();
+  for (const file of files) {
+    const name = encoder.encode(file.name.replace(/^\/+/, ''));
+    const bytes = file.bytes instanceof Uint8Array ? file.bytes : encoder.encode(file.text || '');
+    const crc = crc32(bytes);
+    const local = new Uint8Array(30 + name.length);
+    const localView = new DataView(local.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0x0800, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint16(10, dosTime, true);
+    localView.setUint16(12, dosDate, true);
+    localView.setUint32(14, crc, true);
+    localView.setUint32(18, bytes.length, true);
+    localView.setUint32(22, bytes.length, true);
+    localView.setUint16(26, name.length, true);
+    localView.setUint16(28, 0, true);
+    local.set(name, 30);
+    localParts.push(local, bytes);
+
+    const central = new Uint8Array(46 + name.length);
+    const centralView = new DataView(central.buffer);
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(8, 0x0800, true);
+    centralView.setUint16(10, 0, true);
+    centralView.setUint16(12, dosTime, true);
+    centralView.setUint16(14, dosDate, true);
+    centralView.setUint32(16, crc, true);
+    centralView.setUint32(20, bytes.length, true);
+    centralView.setUint32(24, bytes.length, true);
+    centralView.setUint16(28, name.length, true);
+    centralView.setUint16(30, 0, true);
+    centralView.setUint16(32, 0, true);
+    centralView.setUint16(34, 0, true);
+    centralView.setUint16(36, 0, true);
+    centralView.setUint32(38, 0, true);
+    centralView.setUint32(42, offset, true);
+    central.set(name, 46);
+    centralParts.push(central);
+    offset += local.length + bytes.length;
+  }
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const centralOffset = offset;
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(4, 0, true);
+  endView.setUint16(6, 0, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, centralOffset, true);
+  endView.setUint16(20, 0, true);
+  return new Blob([...localParts, ...centralParts, end], { type: 'application/zip' });
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function downloadSlot(slotId) {
+  if (!imageCache.has(slotId)) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  renderSlotToCanvas(slotId, canvas);
+  canvas.toBlob(blob => {
+    if (!blob) {
+      toast('Falha ao gerar o PNG.', 'error');
+      return;
+    }
+    triggerDownload(blob, getConfig(slotId).filename);
+  }, 'image/png');
+}
+
+function downloadPack() {
+  const ready = SLOT_CONFIGS.filter(config => imageCache.has(config.id));
+  if (!ready.length) return;
+  const files = ready.map(config => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    renderSlotToCanvas(config.id, canvas);
+    return {
+      name: `content/textures/Cursors/KeyboardMouse/${config.filename}`,
+      bytes: dataUrlToBytes(canvas.toDataURL('image/png'))
+    };
+  });
+  const readme = [
+    'CURSOR STUDIO - ROBLOX CURSOR PACK',
+    '',
+    'Os arquivos PNG estao organizados na estrutura de modificacoes do Bloxstrap e do Fishstrap.',
+    '',
+    'Instalacao:',
+    '1. Feche o Roblox e o launcher.',
+    '2. Extraia a pasta content dentro de Modifications:',
+    '   Bloxstrap: %LOCALAPPDATA%\\Bloxstrap\\Modifications\\',
+    '   Fishstrap: %LOCALAPPDATA%\\Fishstrap\\Modifications\\',
+    '3. Mescle as pastas, caso o Windows pergunte.',
+    '4. Abra o Roblox novamente pelo launcher escolhido.',
+    '',
+    'Os arquivos usam PNG RGBA transparente em 64x64 pixels.',
+    'Este pack nao modifica o cursor do Windows.'
+  ].join('\r\n');
+  files.push({ name: 'README.txt', text: readme });
+  const zip = zipStored(files);
+  triggerDownload(zip, 'Roblox-Cursor-Pack.zip');
+  toast(`Pack exportado com ${ready.length} cursor(es).`);
+}
+
+function saveProjectFile() {
+  const project = {
+    type: 'cursor-studio-project',
+    version: 1,
+    createdAt: new Date().toISOString(),
+    selectedSlot: activeSlotId,
+    slots: Object.fromEntries(Object.entries(slots).map(([id, slot]) => [id, {
+      imageData: slot.imageData,
+      sourceName: slot.sourceName,
+      settings: deepCopy(slot.settings)
+    }]))
+  };
+  const blob = new Blob([JSON.stringify(project)], { type: 'application/json' });
+  triggerDownload(blob, 'cursor-studio-project.json');
+  toast('Projeto salvo em JSON.');
+}
+
+async function importProjectFile(file) {
+  if (!file) return;
+  if (file.size > 70 * 1024 * 1024) {
+    toast('O projeto excede o limite de 40 MB.', 'error');
+    return;
+  }
+  try {
+    const content = await file.text();
+    const project = JSON.parse(content);
+    if (project.type !== 'cursor-studio-project' || !project.slots || typeof project.slots !== 'object') {
+      throw new Error('Este arquivo não é um projeto válido do Cursor Studio.');
+    }
+    const loaded = {};
+    for (const config of SLOT_CONFIGS) {
+      const entry = project.slots[config.id];
+      if (!entry) continue;
+      let image = null;
+      if (typeof entry.imageData === 'string' && entry.imageData.startsWith('data:image/')) image = await loadImageData(entry.imageData);
+      loaded[config.id] = { entry, image };
+    }
+    for (const config of SLOT_CONFIGS) beginEdit(config.id);
+    for (const config of SLOT_CONFIGS) {
+      const current = loaded[config.id];
+      if (!current) continue;
+      slots[config.id].settings = normalizeSettings(current.entry.settings, config.id);
+      slots[config.id].sourceName = typeof current.entry.sourceName === 'string' ? current.entry.sourceName : '';
+      slots[config.id].imageData = current.image ? current.entry.imageData : null;
+      if (current.image) imageCache.set(config.id, current.image);
+      else imageCache.delete(config.id);
+    }
+    SLOT_CONFIGS.forEach(config => finishEdit(config.id));
+    if (SLOT_CONFIGS.some(config => config.id === project.selectedSlot)) activeSlotId = project.selectedSlot;
+    activateSlot(activeSlotId, false);
+    refreshAll();
+    refreshSlotThumbs();
+    scheduleSave();
+    selectPage('editor');
+    toast('Projeto importado.');
+  } catch (error) {
+    SLOT_CONFIGS.forEach(config => finishEdit(config.id));
+    toast(error.message || 'Não foi possível importar o projeto.', 'error');
+  }
+  $('#projectInput').value = '';
+}
+
+function updateContextPreview() {
+  const target = $('#contextCursorCanvas');
+  if (!target) return;
+  const context = target.getContext('2d');
+  context.clearRect(0, 0, 64, 64);
+  if (imageCache.has(activeSlotId)) context.drawImage(outputCanvas, 0, 0);
+  $('#mockCursorPreview').style.opacity = imageCache.has(activeSlotId) ? '1' : '0';
+}
+
+function bindRange(id, key, formatter) {
+  const element = document.getElementById(id);
+  element.addEventListener('pointerdown', () => beginEdit());
+  element.addEventListener('focus', () => beginEdit());
+  element.addEventListener('keydown', event => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) beginEdit();
+  });
+  element.addEventListener('input', () => {
+    getSlot().settings[key] = Number(element.value);
+    const output = document.getElementById(`${key}Value`);
+    if (output) output.textContent = formatter ? formatter(getSlot().settings[key]) : String(getSlot().settings[key]);
+    renderActive();
+    scheduleSave();
+  });
+  element.addEventListener('change', () => finishEdit());
+  element.addEventListener('pointerup', () => finishEdit());
+  element.addEventListener('blur', () => finishEdit());
+}
+
+function bindNumber(id, key, min, max) {
+  const element = document.getElementById(id);
+  element.addEventListener('focus', () => beginEdit());
+  element.addEventListener('pointerdown', () => beginEdit());
+  element.addEventListener('keydown', event => { if (event.key.startsWith('Arrow')) beginEdit(); });
+  element.addEventListener('change', () => {
+    const value = Number(element.value);
+    getSlot().settings[key] = Math.max(min, Math.min(max, Number.isFinite(value) ? value : 0));
+    element.value = String(getSlot().settings[key]);
+    finishEdit();
+    renderActive();
+    scheduleSave();
+  });
+  element.addEventListener('blur', () => finishEdit());
+}
+
+function bindSwitch(id, key) {
+  const element = document.getElementById(id);
+  element.addEventListener('focus', () => beginEdit());
+  element.addEventListener('pointerdown', () => beginEdit());
+  element.addEventListener('click', () => beginEdit());
+  element.addEventListener('keydown', event => { if (event.key === ' ' || event.key === 'Enter') beginEdit(); });
+  element.addEventListener('change', () => {
+    beginEdit();
+    getSlot().settings[key] = element.checked;
+    finishEdit();
+    renderActive();
+    scheduleSave();
+  });
+}
+
+function bindSelect(id, key) {
+  const element = document.getElementById(id);
+  element.addEventListener('focus', () => beginEdit());
+  element.addEventListener('pointerdown', () => beginEdit());
+  element.addEventListener('keydown', event => { if (event.key.startsWith('Arrow')) beginEdit(); });
+  element.addEventListener('change', () => {
+    getSlot().settings[key] = element.value;
+    finishEdit();
+    renderActive();
+    scheduleSave();
+  });
+  element.addEventListener('blur', () => finishEdit());
+}
+
+function wireControls() {
+  bindRange('sizeControl', 'size', value => `${value} px`);
+  bindRange('rotationControl', 'rotation', value => `${value}°`);
+  bindRange('opacityControl', 'opacity', value => `${value}%`);
+  bindRange('brightnessControl', 'brightness', value => `${value}%`);
+  bindRange('contrastControl', 'contrast', value => `${value}%`);
+  bindRange('saturationControl', 'saturation', value => `${value}%`);
+  bindRange('toleranceControl', 'tolerance');
+  bindNumber('offsetXControl', 'offsetX', -64, 64);
+  bindNumber('offsetYControl', 'offsetY', -64, 64);
+  bindNumber('outlineSizeControl', 'outlineSize', 0, 4);
+  bindSwitch('smoothControl', 'smooth');
+  bindSwitch('invertControl', 'invert');
+  bindSwitch('removeBgControl', 'removeBg');
+  bindSwitch('flipXControl', 'flipX');
+  bindSwitch('flipYControl', 'flipY');
+  bindSelect('shadowControl', 'shadow');
+  bindSelect('fitControl', 'fit');
+  $('#outlineColorControl').addEventListener('pointerdown', () => beginEdit());
+  $('#outlineColorControl').addEventListener('focus', () => beginEdit());
+  $('#outlineColorControl').addEventListener('input', event => {
+    getSlot().settings.outlineColor = event.target.value;
+    renderActive();
+    scheduleSave();
+  });
+  $('#outlineColorControl').addEventListener('change', finishEdit);
+  $('#outlineColorControl').addEventListener('blur', finishEdit);
+  $$('[data-anchor]').forEach(button => button.addEventListener('click', () => {
+    pushEdit(activeSlotId, () => { getSlot().settings.anchor = button.dataset.anchor; });
+  }));
+  $$('[data-nudge]').forEach(button => button.addEventListener('click', () => {
+    const direction = button.dataset.nudge;
+    pushEdit(activeSlotId, () => {
+      if (direction === 'up') getSlot().settings.offsetY = Math.max(-64, getSlot().settings.offsetY - 1);
+      if (direction === 'down') getSlot().settings.offsetY = Math.min(64, getSlot().settings.offsetY + 1);
+      if (direction === 'left') getSlot().settings.offsetX = Math.max(-64, getSlot().settings.offsetX - 1);
+      if (direction === 'right') getSlot().settings.offsetX = Math.min(64, getSlot().settings.offsetX + 1);
+    });
+  }));
+}
+
+function wireEvents() {
+  $$('.nav-item').forEach(button => button.addEventListener('click', () => selectPage(button.dataset.page)));
+  $$('.slot-item').forEach(button => button.addEventListener('click', () => activateSlot(button.dataset.slot)));
+  $('#uploadButton').addEventListener('click', () => $('#imageInput').click());
+  $('#imageInput').addEventListener('change', event => importImageFile(event.target.files[0]));
+  $('#downloadButton').addEventListener('click', () => downloadSlot(activeSlotId));
+  $('#resetButton').addEventListener('click', resetSettings);
+  $('#clearButton').addEventListener('click', clearActiveCursor);
+  $('#inspectorResetButton').addEventListener('click', resetSettings);
+  $('#undoButton').addEventListener('click', undo);
+  $('#redoButton').addEventListener('click', redo);
+  $('#headerExportButton').addEventListener('click', () => selectPage('export'));
+  $('#exportPackButton').addEventListener('click', downloadPack);
+  $('#exportCurrentButton').addEventListener('click', () => downloadSlot(activeSlotId));
+  $('#saveProjectButton').addEventListener('click', saveProjectFile);
+  $('#loadProjectButton').addEventListener('click', () => $('#projectInput').click());
+  $('#projectInput').addEventListener('change', event => importProjectFile(event.target.files[0]));
+  $('#copyPathButton').addEventListener('click', async () => {
+    const path = 'content\\textures\\Cursors\\KeyboardMouse\\';
+    try {
+      await navigator.clipboard.writeText(path);
+      toast('Caminho interno copiado.');
+    } catch {
+      toast('Não foi possível acessar a área de transferência.', 'error');
+    }
+  });
+  $('#openLibraryButton').addEventListener('click', () => selectPage('library'));
+  $('#guidesButton').addEventListener('click', () => {
+    const guides = $('#canvasGuides');
+    const visible = !guides.classList.contains('hidden');
+    guides.classList.toggle('hidden', visible);
+    $('#guidesButton').classList.toggle('active', !visible);
+    $('#guidesButton').setAttribute('aria-pressed', String(!visible));
+  });
+  $$('[data-preview]').forEach(button => button.addEventListener('click', () => {
+    currentPreview = button.dataset.preview;
+    $$('[data-preview]').forEach(tab => {
+      const selected = tab.dataset.preview === currentPreview;
+      tab.classList.toggle('active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+    });
+    $('#canvasStage').classList.toggle('hidden', currentPreview !== 'canvas');
+    $('#contextPreview').classList.toggle('hidden', currentPreview !== 'context');
+    updateContextPreview();
+  }));
+  $('#marketSearchForm').addEventListener('submit', event => {
+    event.preventDefault();
+    loadMarketplace(true);
+  });
+  $('#marketMoreButton').addEventListener('click', () => loadMarketplace(false));
+  $('#marketGrid').addEventListener('click', event => {
+    const importButton = event.target.closest('[data-market-import]');
+    if (importButton) {
+      const card = importButton.closest('[data-mod-id]');
+      const id = Number(card?.dataset.modId);
+      const details = marketplace.details.get(id);
+      const file = details?._aFiles?.[Number(importButton.dataset.marketImport)];
+      if (file) importGameBananaZip(file, importButton);
+      return;
+    }
+    const button = event.target.closest('[data-market-action="files"]');
+    if (!button) return;
+    const card = button.closest('[data-mod-id]');
+    const id = Number(card?.dataset.modId);
+    const record = marketplace.records.find(item => marketRecordId(item) === id);
+    if (card && record) showMarketplaceFiles(card, record);
+  });
+
+  const stage = $('#canvasStage');
+  stage.addEventListener('dragenter', event => {
+    event.preventDefault();
+    $('#dropOverlay').classList.remove('hidden');
+  });
+  stage.addEventListener('dragover', event => event.preventDefault());
+  stage.addEventListener('dragleave', event => {
+    if (!stage.contains(event.relatedTarget)) $('#dropOverlay').classList.add('hidden');
+  });
+  stage.addEventListener('drop', event => {
+    event.preventDefault();
+    $('#dropOverlay').classList.add('hidden');
+    const file = Array.from(event.dataTransfer.files).find(item => /^image\/(png|jpeg|webp)$/.test(item.type));
+    if (file) importImageFile(file);
+    else toast('Solte um arquivo PNG, JPG ou WebP.', 'error');
+  });
+
+  document.addEventListener('keydown', event => {
+    const target = event.target;
+    const editingText = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target.isContentEditable;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !event.shiftKey) {
+      event.preventDefault();
+      undo();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && (event.key.toLowerCase() === 'y' || (event.key.toLowerCase() === 'z' && event.shiftKey))) {
+      event.preventDefault();
+      redo();
+      return;
+    }
+    if (editingText) return;
+    if (['1', '2', '3'].includes(event.key)) {
+      selectPage(event.key === '1' ? 'editor' : event.key === '2' ? 'library' : 'export');
+      return;
+    }
+    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (directions[event.key] && currentPage === 'editor' && imageCache.has(activeSlotId)) {
+      event.preventDefault();
+      const [x, y] = directions[event.key];
+      const step = event.shiftKey ? 5 : 1;
+      pushEdit(activeSlotId, () => {
+        const settings = getSlot().settings;
+        settings.offsetX = Math.max(-64, Math.min(64, settings.offsetX + x * step));
+        settings.offsetY = Math.max(-64, Math.min(64, settings.offsetY + y * step));
+      });
+    }
+  });
+}
+
+function initialize() {
+  if (window.lucide?.createIcons) window.lucide.createIcons();
+  wireControls();
+  wireEvents();
+  restoreWorkspace();
+  renderMarketplace(false);
+  renderExportList();
+  loadMarketplace(true);
+}
+
+initialize();
+
+</script>
+</body>
+</html>
