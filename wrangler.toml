@@ -1,9 +1,9 @@
 name = "cursor-studio-marketplace"
-main = "worker.js"
+main = "Cursor-Studio-Worker.js"
 compatibility_date = "2026-12-12"
 
 [assets]
-directory = "./public"
+directory = "./"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
